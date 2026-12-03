@@ -656,11 +656,16 @@ var VARIANTS_MS=[
   { key: "gold", label: "Gold", icon: "★", color: "#FFD700", bonus: "+XP per elimination.", drop: {} },
 ];
 
+var SPRITE_IMGS_INF1={};
+var SPRITES_BASE_INF1=[];
+var VARIANTS_INF1=[];
+
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
 var SEASONS={
   "ch7s3":{label:"Ch.7 S3"},
   "ch7s4":{label:"Ch.7 S4"},
-  "ch7ms":{label:"Ch.7 Miniseason"}
+  "ch7ms":{label:"Ch.7 Miniseason"},
+  "infs1":{label:"Infinity: Season 1"}
 };
 var SK="fortnite-sprite-checklist-v4-"+activeSeason;
 // Migrate old save data to new season-aware key
@@ -1175,6 +1180,10 @@ function loadSeasonData(){
     SPRITE_IMGS=SPRITE_IMGS_MS;
     SPRITES_BASE=SPRITES_BASE_MS;
     VARIANTS=VARIANTS_MS;
+  } else if(activeSeason==="infs1"){
+    SPRITE_IMGS=SPRITE_IMGS_INF1;
+    SPRITES_BASE=SPRITES_BASE_INF1;
+    VARIANTS=VARIANTS_INF1;
   } else {
     SPRITE_IMGS=SPRITE_IMGS_S3;
     SPRITES_BASE=SPRITES_BASE_S3;
