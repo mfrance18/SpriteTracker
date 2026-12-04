@@ -15,12 +15,12 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <title>Fortnite Sprite Checklist</title>
   <style>
-    :root{--accent1:#F48FB1;--accent1-rgb:244,143,177;--accent2:#CE93D8;--accent3:#F06292;--bg1:#2d1b2e;--bg2:#3d1a35;--bg3:#1e1230;--headerbg:#1e0a22;--bg-image:none;}
+    :root{--accent1:#F48FB1;--accent1-rgb:244,143,177;--accent2:#CE93D8;--accent3:#F06292;--bg1:#2d1b2e;--bg2:#3d1a35;--bg3:#1e1230;--headerbg:#1e0a22;--headerbg-rgb:30,10,34;--header-alpha:1;--bg-image:none;}
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     body{background-image:var(--bg-image),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);background-size:cover,cover;background-position:center top,center top;background-attachment:fixed,scroll;background-repeat:no-repeat,no-repeat;min-height:100vh;font-family:-apple-system,system-ui,sans-serif;color:#fff;padding-bottom:60px}
     #app{max-width:540px;margin:0 auto;position:relative;display:none}
     button{font-family:inherit}
-    #hdr{background:var(--headerbg);border-bottom:2px solid rgba(var(--accent1-rgb),.33);padding:14px 16px 10px;position:sticky;top:0;z-index:20;max-width:540px;margin:0 auto}
+    #hdr{background:rgba(var(--headerbg-rgb),var(--header-alpha));border-bottom:2px solid rgba(var(--accent1-rgb),.33);padding:14px 16px 10px;position:sticky;top:0;z-index:20;max-width:540px;margin:0 auto}
     #hdr h1{text-align:center;font-size:10px;letter-spacing:4px;color:var(--accent1);text-transform:uppercase;margin-bottom:2px}
     #hdr h2{text-align:center;font-size:23px;font-weight:900;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     #stats-card{max-width:320px;margin:10px auto 0;padding:10px 16px 12px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(var(--accent1-rgb),.5);box-shadow:0 0 0 1px rgba(var(--accent1-rgb),.25),0 0 18px rgba(var(--accent1-rgb),.35);}
@@ -818,7 +818,7 @@ var THEMES=[
   { name:"Forest Green",    accent1:"#81C784", accent2:"#4DB6AC", accent3:"#66BB6A", bg1:"#1a2e1f", bg2:"#16332a", bg3:"#0f1f16", headerbg:"#11271a" },
   { name:"Sunset Orange",   accent1:"#FFB74D", accent2:"#FF8A65", accent3:"#FFA726", bg1:"#2e1b12", bg2:"#3a2316", bg3:"#1f110a", headerbg:"#231007" },
   { name:"Midnight Violet", accent1:"#B388FF", accent2:"#7C4DFF", accent3:"#9575CD", bg1:"#1a1230", bg2:"#211a3d", bg3:"#0f0a1e", headerbg:"#140d26" },
-  { name:"Christmas",       accent1:"#EF5350", accent2:"#66BB6A", accent3:"#FFD54F", bg1:"#12221a", bg2:"#1a2e22", bg3:"#0b1712", headerbg:"#0e1b15", bgImage:"images/christmas_bg.webp" },
+  { name:"Christmas",       accent1:"#EF5350", accent2:"#66BB6A", accent3:"#FFD54F", bg1:"#12221a", bg2:"#1a2e22", bg3:"#0b1712", headerbg:"#0e1b15", bgImage:"images/christmas_bg.webp", headerAlpha:0.35 },
 ];
 var THEME_KEY="theme-choice";
 function hexToRgb(hex){
@@ -831,7 +831,7 @@ function findTheme(name){
   return null;
 }
 function makeCurrentTheme(t){
-  return {name:t.name, accent1:t.accent1, accent2:t.accent2, accent3:t.accent3, accent1rgb:hexToRgb(t.accent1), bg1:t.bg1, bg2:t.bg2, bg3:t.bg3, headerbg:t.headerbg, bgImage:t.bgImage||null};
+  return {name:t.name, accent1:t.accent1, accent2:t.accent2, accent3:t.accent3, accent1rgb:hexToRgb(t.accent1), bg1:t.bg1, bg2:t.bg2, bg3:t.bg3, headerbg:t.headerbg, headerbgRgb:hexToRgb(t.headerbg), headerAlpha:(t.headerAlpha!=null?t.headerAlpha:1), bgImage:t.bgImage||null};
 }
 var CURRENT_THEME=(function(){
   var saved=localStorage.getItem(THEME_KEY);
@@ -848,6 +848,8 @@ function pushThemeVars(){
   root.setProperty("--bg2",CURRENT_THEME.bg2);
   root.setProperty("--bg3",CURRENT_THEME.bg3);
   root.setProperty("--headerbg",CURRENT_THEME.headerbg);
+  root.setProperty("--headerbg-rgb",CURRENT_THEME.headerbgRgb);
+  root.setProperty("--header-alpha",CURRENT_THEME.headerAlpha);
   root.setProperty("--bg-image",CURRENT_THEME.bgImage?"url('"+CURRENT_THEME.bgImage+"')":"none");
   var metaTag=document.getElementById("theme-color-meta");
   if(metaTag)metaTag.setAttribute("content",CURRENT_THEME.bg1);
