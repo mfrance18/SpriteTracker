@@ -127,7 +127,8 @@
   <div id="season-dropdown" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;background:var(--bg1);border:1px solid rgba(var(--accent1-rgb),.4);border-radius:12px;overflow:hidden;z-index:100;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.5);">
   </div>
   <select id="season-select" style="display:none;"></select>
-  <h2>Sprite Checklist &#10024;</h2>
+  <h2 id="title-text">Sprite Checklist &#10024;</h2>
+  <img id="title-logo" alt="Sprite Checklist" style="display:none;max-height:52px;width:auto;max-width:100%;margin:0 auto;">
   <div id="stats-card">
   <div id="stats">
     <span style="color:var(--accent1)">&#10003; <span id="fc">0</span> found</span>
@@ -815,11 +816,11 @@ function syncLobbyFromCloud(){
 }
 
 var THEMES=[
-  { name:"Dreamy Pink",     accent1:"#F48FB1", accent2:"#CE93D8", accent3:"#F06292", bg1:"#2d1b2e", bg2:"#3d1a35", bg3:"#1e1230", headerbg:"#1e0a22", bgImage:"images/dreamypink_bg.webp?v=5", headerAlpha:0.9 },
-  { name:"Ocean Blue",      accent1:"#4FC3F7", accent2:"#4DD0E1", accent3:"#29B6F6", bg1:"#0d2130", bg2:"#11303f", bg3:"#091620", headerbg:"#0a1c28", bgImage:"images/oceanblue_bg.webp", headerAlpha:0.9 },
-  { name:"Forest Green",    accent1:"#81C784", accent2:"#4DB6AC", accent3:"#66BB6A", bg1:"#1a2e1f", bg2:"#16332a", bg3:"#0f1f16", headerbg:"#11271a", bgImage:"images/forestgreen_bg.webp", headerAlpha:0.9 },
-  { name:"Sunset Orange",   accent1:"#FFB74D", accent2:"#FF8A65", accent3:"#FFA726", bg1:"#2e1b12", bg2:"#3a2316", bg3:"#1f110a", headerbg:"#231007", bgImage:"images/sunsetorange_bg.webp", headerAlpha:0.9 },
-  { name:"Midnight Violet", accent1:"#B388FF", accent2:"#7C4DFF", accent3:"#9575CD", bg1:"#1a1230", bg2:"#211a3d", bg3:"#0f0a1e", headerbg:"#140d26", bgImage:"images/midnightviolet_bg.webp", headerAlpha:0.9 },
+  { name:"Dreamy Pink",     accent1:"#F48FB1", accent2:"#CE93D8", accent3:"#F06292", bg1:"#2d1b2e", bg2:"#3d1a35", bg3:"#1e1230", headerbg:"#1e0a22", bgImage:"images/dreamypink_bg.webp?v=5", headerAlpha:0.9, logoImage:"images/logo_dreamypink.webp" },
+  { name:"Ocean Blue",      accent1:"#4FC3F7", accent2:"#4DD0E1", accent3:"#29B6F6", bg1:"#0d2130", bg2:"#11303f", bg3:"#091620", headerbg:"#0a1c28", bgImage:"images/oceanblue_bg.webp", headerAlpha:0.9, logoImage:"images/logo_oceanblue.webp" },
+  { name:"Forest Green",    accent1:"#81C784", accent2:"#4DB6AC", accent3:"#66BB6A", bg1:"#1a2e1f", bg2:"#16332a", bg3:"#0f1f16", headerbg:"#11271a", bgImage:"images/forestgreen_bg.webp", headerAlpha:0.9, logoImage:"images/logo_forestgreen.webp" },
+  { name:"Sunset Orange",   accent1:"#FFB74D", accent2:"#FF8A65", accent3:"#FFA726", bg1:"#2e1b12", bg2:"#3a2316", bg3:"#1f110a", headerbg:"#231007", bgImage:"images/sunsetorange_bg.webp", headerAlpha:0.9, logoImage:"images/logo_sunsetorange.webp" },
+  { name:"Midnight Violet", accent1:"#B388FF", accent2:"#7C4DFF", accent3:"#9575CD", bg1:"#1a1230", bg2:"#211a3d", bg3:"#0f0a1e", headerbg:"#140d26", bgImage:"images/midnightviolet_bg.webp", headerAlpha:0.9, logoImage:"images/logo_midnightviolet.webp" },
   { name:"Christmas",       accent1:"#EF5350", accent2:"#66BB6A", accent3:"#FFD54F", bg1:"#12221a", bg2:"#1a2e22", bg3:"#0b1712", headerbg:"#0e1b15", bgImage:"images/christmas_bg.webp", headerAlpha:0.9 },
 ];
 var THEME_KEY="theme-choice";
@@ -833,7 +834,7 @@ function findTheme(name){
   return null;
 }
 function makeCurrentTheme(t){
-  return {name:t.name, accent1:t.accent1, accent2:t.accent2, accent3:t.accent3, accent1rgb:hexToRgb(t.accent1), bg1:t.bg1, bg2:t.bg2, bg3:t.bg3, headerbg:t.headerbg, headerbgRgb:hexToRgb(t.headerbg), headerAlpha:(t.headerAlpha!=null?t.headerAlpha:1), bgImage:t.bgImage||null};
+  return {name:t.name, accent1:t.accent1, accent2:t.accent2, accent3:t.accent3, accent1rgb:hexToRgb(t.accent1), bg1:t.bg1, bg2:t.bg2, bg3:t.bg3, headerbg:t.headerbg, headerbgRgb:hexToRgb(t.headerbg), headerAlpha:(t.headerAlpha!=null?t.headerAlpha:1), bgImage:t.bgImage||null, logoImage:t.logoImage||null};
 }
 var CURRENT_THEME=(function(){
   var saved=localStorage.getItem(THEME_KEY);
@@ -853,6 +854,18 @@ function pushThemeVars(){
   root.setProperty("--headerbg-rgb",CURRENT_THEME.headerbgRgb);
   root.setProperty("--header-alpha",CURRENT_THEME.headerAlpha);
   root.setProperty("--bg-image",CURRENT_THEME.bgImage?"url('"+CURRENT_THEME.bgImage+"')":"none");
+  var titleText=document.getElementById("title-text");
+  var titleLogo=document.getElementById("title-logo");
+  if(titleLogo&&titleText){
+    if(CURRENT_THEME.logoImage){
+      titleLogo.src=CURRENT_THEME.logoImage;
+      titleLogo.style.display="block";
+      titleText.style.display="none";
+    }else{
+      titleLogo.style.display="none";
+      titleText.style.display="";
+    }
+  }
   var metaTag=document.getElementById("theme-color-meta");
   if(metaTag)metaTag.setAttribute("content",CURRENT_THEME.bg1);
 }
