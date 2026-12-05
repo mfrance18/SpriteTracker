@@ -932,12 +932,12 @@ function updateStats(){
       }
     }
   }
-  _statsInitialized=true;
-  if(total>0&&mastered===total&&_prevMastered<total){
+  if(total>0&&mastered===total&&_prevMastered<total&&_statsInitialized){
     showCelebration("👑","YOU'VE MASTERED EVERY SPRITE!","Every sprite at max level. You're a legend.",true);
-  } else if(total>0&&found===total&&_prevFound<total&&mastered<total){
+  } else if(total>0&&found===total&&_prevFound<total&&mastered<total&&_statsInitialized){
     showCelebration("✨","YOU'VE COMPLETED YOUR COLLECTION!","You found every single sprite. Amazing!",false);
   }
+  _statsInitialized=true;
   _prevFound=found;_prevMastered=mastered;
 }
 function buildFilters(){
