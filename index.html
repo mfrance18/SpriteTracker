@@ -17,7 +17,8 @@
   <style>
     :root{--accent1:#F48FB1;--accent1-rgb:244,143,177;--accent2:#CE93D8;--accent3:#F06292;--bg1:#2d1b2e;--bg2:#3d1a35;--bg3:#1e1230;--headerbg:#1e0a22;--headerbg-rgb:30,10,34;--header-alpha:1;--bg-image:none;}
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    body{background-image:var(--bg-image),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);background-size:cover,cover;background-position:center top,center top;background-attachment:fixed,scroll;background-repeat:no-repeat,no-repeat;min-height:100vh;font-family:-apple-system,system-ui,sans-serif;color:#fff;padding-bottom:60px}
+    body{background:var(--bg1);min-height:100vh;font-family:-apple-system,system-ui,sans-serif;color:#fff;padding-bottom:60px}
+    #bg-layer{position:fixed;inset:0;background-image:var(--bg-image),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);background-size:cover,cover;background-position:center top,center top;background-repeat:no-repeat,no-repeat}
     #app{max-width:540px;margin:0 auto;position:relative;display:none}
     button{font-family:inherit}
     #hdr{background:rgba(var(--headerbg-rgb),var(--header-alpha));border-bottom:2px solid rgba(var(--accent1-rgb),.33);padding:14px 16px 10px;position:sticky;top:0;z-index:20;max-width:540px;margin:0 auto}
@@ -104,6 +105,7 @@
   </style>
 </head>
 <body>
+<div id="bg-layer"></div>
 <div id="auth-screen">
   <h2 style="font-size:23px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SPRITE CHECKLIST</h2>
   <input id="auth-email" type="email" placeholder="Email" autocomplete="email" />
@@ -813,7 +815,7 @@ function syncLobbyFromCloud(){
 }
 
 var THEMES=[
-  { name:"Dreamy Pink",     accent1:"#F48FB1", accent2:"#CE93D8", accent3:"#F06292", bg1:"#2d1b2e", bg2:"#3d1a35", bg3:"#1e1230", headerbg:"#1e0a22", bgImage:"images/dreamypink_bg.webp", headerAlpha:0.35 },
+  { name:"Dreamy Pink",     accent1:"#F48FB1", accent2:"#CE93D8", accent3:"#F06292", bg1:"#2d1b2e", bg2:"#3d1a35", bg3:"#1e1230", headerbg:"#1e0a22", bgImage:"images/dreamypink_bg.webp", headerAlpha:0.9 },
   { name:"Ocean Blue",      accent1:"#4FC3F7", accent2:"#4DD0E1", accent3:"#29B6F6", bg1:"#0d2130", bg2:"#11303f", bg3:"#091620", headerbg:"#0a1c28" },
   { name:"Forest Green",    accent1:"#81C784", accent2:"#4DB6AC", accent3:"#66BB6A", bg1:"#1a2e1f", bg2:"#16332a", bg3:"#0f1f16", headerbg:"#11271a" },
   { name:"Sunset Orange",   accent1:"#FFB74D", accent2:"#FF8A65", accent3:"#FFA726", bg1:"#2e1b12", bg2:"#3a2316", bg3:"#1f110a", headerbg:"#231007" },
