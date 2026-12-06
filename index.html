@@ -1142,7 +1142,7 @@ function makeCard(s,rc){
     crown.style.display=(isChecked(s.uid)&&levels[s.uid]===5)?"block":"none";
     card.style.borderColor=isChecked(s.uid)?"var(--accent1)":"rgba(255,255,255,.2)";
     card.style.boxShadow=isChecked(s.uid)?"0 0 14px rgba(var(--accent1-rgb),.45)":"none";
-    card.style.background=isChecked(s.uid)?"rgba(var(--accent1-rgb),.15)":"rgba(255,255,255,.04)";
+    card.style.background=isChecked(s.uid)?"rgba(var(--accent1-rgb),.15)":"";
     ck.style.display=isChecked(s.uid)?"flex":"none";
     var sliders=levelRow.querySelectorAll(".ls");
     if(sliders.length)sliders[0].value=levels[s.uid]||0;
