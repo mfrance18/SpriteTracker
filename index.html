@@ -1100,7 +1100,7 @@ function makeCard(s,rc){
   card.className="vc";
   card.style.borderColor=isChecked(s.uid)?"var(--accent1)":"rgba(255,255,255,.2)";
   card.style.boxShadow=isChecked(s.uid)?"0 0 14px rgba(var(--accent1-rgb),.45)":"none";
-  if(isChecked(s.uid))card.style.background="rgba(var(--accent1-rgb),.55)";
+  if(isChecked(s.uid))card.style.background="linear-gradient(rgba(var(--accent1-rgb),.4),rgba(var(--accent1-rgb),.4)),rgba(0,0,0,.6)";
   var ck=document.createElement("span");
   ck.className="ck";
   ck.textContent="✓";
@@ -1142,7 +1142,7 @@ function makeCard(s,rc){
     crown.style.display=(isChecked(s.uid)&&levels[s.uid]===5)?"block":"none";
     card.style.borderColor=isChecked(s.uid)?"var(--accent1)":"rgba(255,255,255,.2)";
     card.style.boxShadow=isChecked(s.uid)?"0 0 14px rgba(var(--accent1-rgb),.45)":"none";
-    card.style.background=isChecked(s.uid)?"rgba(var(--accent1-rgb),.55)":"";
+    card.style.background=isChecked(s.uid)?"linear-gradient(rgba(var(--accent1-rgb),.4),rgba(var(--accent1-rgb),.4)),rgba(0,0,0,.6)":"";
     ck.style.display=isChecked(s.uid)?"flex":"none";
     var sliders=levelRow.querySelectorAll(".ls");
     if(sliders.length)sliders[0].value=levels[s.uid]||0;
