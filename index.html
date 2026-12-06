@@ -66,7 +66,7 @@
     #lobby-overlay.active{display:flex;}
     #lobby-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 20px rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:420px;width:88vw;padding:20px;}
     #lobby-close{width:100%;margin-top:14px;background:rgba(var(--accent1-rgb),.2);border:1.5px solid var(--accent1);box-shadow:0 0 12px rgba(var(--accent1-rgb),.4);border-radius:16px;color:var(--accent1);font-size:13px;font-weight:700;padding:10px;cursor:pointer;}
-    #theme-btn{flex-shrink:0;background:rgba(var(--accent1-rgb),.12);border:1px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 10px rgba(var(--accent1-rgb),.35);border-radius:14px;color:rgba(255,255,255,.9);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
+    #theme-btn{flex-shrink:0;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;box-shadow:0 0 10px rgba(var(--accent1-rgb),.5);border-radius:14px;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
     #theme-overlay{display:none;position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
     #theme-overlay.active{display:flex;}
     #theme-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 20px rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:360px;width:88vw;padding:20px;}
@@ -94,7 +94,7 @@
     #auth-submit-btn{background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:20px;color:#fff;font-weight:800;font-size:15px;padding:12px 32px;cursor:pointer;letter-spacing:.5px;}
     #auth-submit-btn[disabled]{opacity:.6;cursor:default;}
     #auth-toggle{color:rgba(255,255,255,.5);font-size:13px;cursor:pointer;text-decoration:underline;}
-    #logout-btn{flex-shrink:0;background:rgba(var(--accent1-rgb),.12);border:1px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 10px rgba(var(--accent1-rgb),.35);border-radius:14px;color:rgba(255,255,255,.9);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
+    #logout-btn{flex-shrink:0;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;box-shadow:0 0 10px rgba(var(--accent1-rgb),.5);border-radius:14px;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
     @media (min-width:900px){
       #app{max-width:1080px;}
       #hdr{max-width:1080px;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 16px rgba(var(--accent1-rgb),.5);}
@@ -120,7 +120,7 @@
 <div id="hdr">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
     <button id="theme-btn" onclick="openThemeOverlay()">🎨 Theme</button>
-    <div id="season-select-wrapper" style="position:relative;display:flex;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;max-width:60%;overflow:hidden;background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),linear-gradient(135deg,var(--accent1),var(--accent2));border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 16px 3px 10px;cursor:pointer;" onclick="toggleSeasonDropdown()">
+    <div id="season-select-wrapper" style="position:relative;display:flex;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;max-width:60%;overflow:hidden;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;box-shadow:0 0 10px rgba(var(--accent1-rgb),.5);border-radius:20px;padding:3px 16px 3px 10px;cursor:pointer;" onclick="toggleSeasonDropdown()">
       <span id="season-select-label" style="color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.3);"></span>
       <span style="position:absolute;right:8px;color:rgba(255,255,255,.9);font-size:8px;pointer-events:none;">▾</span>
     </div>
@@ -147,7 +147,7 @@
   <div id="pb"><div id="pf"></div></div>
   </div>
   <div id="dust-wrap" style="display:flex;justify-content:center;margin-top:6px;">
-    <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent1-rgb),.25);box-shadow:0 0 10px rgba(var(--accent1-rgb),.3);border-radius:20px;padding:1px 12px;">
+    <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent1-rgb),.25);border-radius:20px;padding:1px 12px;">
       <img src="https://raw.githubusercontent.com/missashki-eng/Sprites/main/spritedust.webp" alt="Sprite Dust" style="width:14px;height:14px;object-fit:contain;" />
       <input type="text" id="dust-input" inputmode="numeric" placeholder="0" style="width:92px;background:transparent;border:none;color:var(--accent1);font-size:14px;font-weight:700;outline:none;-webkit-appearance:none;text-align:right;" />
       <span style="color:rgba(255,255,255,.5);font-size:12px;">Sprite Dust</span>
