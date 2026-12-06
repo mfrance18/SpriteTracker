@@ -21,7 +21,7 @@
     #bg-layer{position:fixed;inset:0;background-image:linear-gradient(rgba(var(--headerbg-rgb),var(--header-alpha)),rgba(var(--headerbg-rgb),var(--header-alpha))),var(--bg-image),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);background-size:cover,cover,cover;background-position:center top,center top,center top;background-repeat:no-repeat,no-repeat,no-repeat}
     #app{max-width:540px;margin:0 auto;position:relative;display:none}
     button{font-family:inherit}
-    #hdr{background-color:rgb(var(--headerbg-rgb));background-image:linear-gradient(rgba(var(--headerbg-rgb),var(--header-alpha)),rgba(var(--headerbg-rgb),var(--header-alpha))),var(--bg-image);background-size:cover;background-position:center top;background-attachment:scroll,fixed;background-repeat:no-repeat;border-bottom:2px solid rgba(var(--accent1-rgb),.33);padding:14px 16px 10px;position:sticky;top:0;z-index:20;max-width:540px;margin:0 auto}
+    #hdr{background-color:rgb(var(--headerbg-rgb));background-image:linear-gradient(rgba(var(--headerbg-rgb),var(--header-alpha)),rgba(var(--headerbg-rgb),var(--header-alpha))),var(--bg-image);background-size:cover;background-position:center top;background-attachment:scroll,fixed;background-repeat:no-repeat;border:2px solid var(--accent1);padding:14px 16px 10px;position:sticky;top:0;z-index:20;max-width:540px;margin:0 auto}
     #hdr h1{text-align:center;font-size:10px;letter-spacing:4px;color:var(--accent1);text-transform:uppercase;margin-bottom:2px}
     #hdr h2{text-align:center;font-size:23px;font-weight:900;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
     #stats-card{max-width:320px;margin:10px auto 0;padding:10px 16px 12px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(var(--accent1-rgb),.5);box-shadow:0 0 0 1px rgba(var(--accent1-rgb),.25),0 0 18px rgba(var(--accent1-rgb),.35);}
@@ -29,13 +29,13 @@
     #pb{background:rgba(255,255,255,.1);border-radius:10px;height:6px;margin:8px auto 0;max-width:280px}
     #pf{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));transition:width .3s;width:0%}
     .fr{display:flex;gap:3px;margin-top:4px;margin-bottom:4px;flex-wrap:wrap;justify-content:center;padding:0 8px}
-    .fb{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#888;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+    .fb{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:rgba(255,255,255,.85);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
     #content{padding:16px 12px 0}
     .rh{display:inline-flex;align-items:center;gap:5px;margin-bottom:12px;padding:3px 12px 3px 10px;border-radius:14px 14px 14px 3px;}
     .rl{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
     .rcnt{font-size:10px;font-weight:700;color:rgba(255,255,255,.85)}
     .ss{margin-bottom:20px}
-    .sn{font-size:16px;font-weight:700;margin-bottom:6px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.3);display:inline-block}
+    .sn{font-size:16px;font-weight:700;margin-bottom:6px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.3);border:2px solid var(--accent1);display:inline-block}
     .sa{font-size:12px;color:rgba(255,255,255,.7);font-weight:400;margin-left:8px}
     .vg{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
     .vg .vc{width:calc(25% - 6px)}
@@ -64,7 +64,7 @@
     #lobby-overlay.active{display:flex;}
     #lobby-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:420px;width:88vw;padding:20px;}
     #lobby-close{width:100%;margin-top:14px;background:rgba(var(--accent1-rgb),.2);border:1.5px solid var(--accent1);border-radius:16px;color:var(--accent1);font-size:13px;font-weight:700;padding:10px;cursor:pointer;}
-    #theme-btn{flex-shrink:0;background:rgba(var(--accent1-rgb),.12);border:1px solid rgba(var(--accent1-rgb),.4);border-radius:14px;color:rgba(var(--accent1-rgb),.9);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
+    #theme-btn{flex-shrink:0;background:rgba(var(--accent1-rgb),.12);border:1px solid rgba(var(--accent1-rgb),.4);border-radius:14px;color:rgba(255,255,255,.9);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
     #theme-overlay{display:none;position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
     #theme-overlay.active{display:flex;}
     #theme-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:360px;width:88vw;padding:20px;}
@@ -92,7 +92,7 @@
     #auth-submit-btn{background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:20px;color:#fff;font-weight:800;font-size:15px;padding:12px 32px;cursor:pointer;letter-spacing:.5px;}
     #auth-submit-btn[disabled]{opacity:.6;cursor:default;}
     #auth-toggle{color:rgba(255,255,255,.5);font-size:13px;cursor:pointer;text-decoration:underline;}
-    #logout-btn{flex-shrink:0;background:rgba(var(--accent1-rgb),.12);border:1px solid rgba(var(--accent1-rgb),.4);border-radius:14px;color:rgba(var(--accent1-rgb),.9);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
+    #logout-btn{flex-shrink:0;background:rgba(var(--accent1-rgb),.12);border:1px solid rgba(var(--accent1-rgb),.4);border-radius:14px;color:rgba(255,255,255,.9);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;}
     @media (min-width:900px){
       #app{max-width:1080px;}
       #hdr{max-width:1080px;border-radius:0 0 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
