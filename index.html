@@ -59,10 +59,8 @@
     .ls::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--thumb-color,var(--accent1));cursor:pointer}
     .lv{font-size:12px;font-weight:800;text-align:center;margin-top:1px}
     #share-btn{position:fixed;bottom:24px;right:16px;z-index:100;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 20px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
-    @media (hover:hover){
-      #share-btn-text{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,opacity .2s ease;}
-      #share-btn:hover #share-btn-text{max-width:160px;opacity:1;}
-    }
+    #share-btn-text{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,opacity .2s ease;}
+    #share-btn:hover #share-btn-text,#share-btn:active #share-btn-text,#share-btn:focus #share-btn-text{max-width:160px;opacity:1;}
     #lobby-btn{display:none;position:fixed;bottom:24px;left:16px;z-index:100;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 20px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
     #lobby-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
     #lobby-overlay.active{display:flex;}
