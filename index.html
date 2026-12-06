@@ -1098,7 +1098,7 @@ function makeLevelRow(uid,rc,crown){
   return wrap;
 }
 function buildSliderBg(val,rc){
-  var pct=(val/5)*100;
+  var pct=((val-1)/4)*100;
   return "linear-gradient(to right,"+rc+" 0%,"+rc+" "+pct+"%,rgba(255,255,255,.15) "+pct+"%,rgba(255,255,255,.15) 100%)";
 }
 function makeCard(s,rc){
