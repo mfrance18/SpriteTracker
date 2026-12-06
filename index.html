@@ -1202,7 +1202,13 @@ function render(){
     var rtotal=0;
     for(var vi=0;vi<ALL_SPRITES.length;vi++){if(ALL_SPRITES[vi].rarity===rarity)rtotal++;}
     cnt.textContent=rch+"/"+rtotal;
-    hdr.appendChild(crownIcon);hdr.appendChild(rl);hdr.appendChild(cnt);sec.appendChild(hdr);
+    hdr.appendChild(crownIcon);hdr.appendChild(rl);hdr.appendChild(cnt);
+    var rowWrap=document.createElement("div");
+    rowWrap.style.cssText="display:flex;align-items:center;gap:10px;margin-bottom:12px;";
+    hdr.style.marginBottom="0";
+    var rhLine=document.createElement("div");
+    rhLine.style.cssText="flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent1),rgba(var(--accent1-rgb),0));";
+    rowWrap.appendChild(hdr);rowWrap.appendChild(rhLine);sec.appendChild(rowWrap);
     for(var bi=0;bi<SPRITES_BASE.length;bi++){
       var sprite=SPRITES_BASE[bi];
       if(sprite.rarity!==rarity)continue;
