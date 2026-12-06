@@ -663,9 +663,38 @@ var VARIANTS_MS=[
   { key: "gold", label: "Gold", icon: "★", color: "#FFD700", bonus: "+XP per elimination.", drop: {} },
 ];
 
-var SPRITE_IMGS_INF1={};
-var SPRITES_BASE_INF1=[];
-var VARIANTS_INF1=[];
+var GH_INF1=GH_S4;
+var SPRITE_IMGS_INF1={
+  nox_base: GH_INF1+"nox_base.webp", nox_infinite: GH_INF1+"nox_infinite.webp",
+  noxoutoftime_only: GH_INF1+"nox_outoftime.webp",
+  specks_base: GH_INF1+"specks_base.webp", specks_infinite: GH_INF1+"specks_infinite.webp",
+  stitchup_base: GH_INF1+"stitchup_base.webp", stitchup_infinite: GH_INF1+"stitchup_infinite.webp",
+  fixem_base: GH_INF1+"fixem_base.webp", fixem_infinite: GH_INF1+"fixem_infinite.webp",
+  burdie_base: GH_INF1+"burdie_base.webp", burdie_infinite: GH_INF1+"burdie_infinite.webp",
+  durrry_base: GH_INF1+"durrry_base.webp", durrry_infinite: GH_INF1+"durrry_infinite.webp",
+  maddival_base: GH_INF1+"maddival_base.webp", maddival_infinite: GH_INF1+"maddival_infinite.webp",
+  cammo_base: GH_INF1+"cammo_base.webp", cammo_infinite: GH_INF1+"cammo_infinite.webp",
+  dirk_base: GH_INF1+"dirk_base.webp", dirk_infinite: GH_INF1+"dirk_infinite.webp",
+  fin_base: GH_INF1+"fin_base.webp", fin_infinite: GH_INF1+"fin_infinite.webp",
+};
+var SPRITES_BASE_INF1=[
+  { id: "nox", name: "Nox Sprite", rarity: "Legendary", color: "#FFD700", ability: "All cooldown and recharge times are reduced! Reduction increases with each Level Up!", drop: "0.0%" },
+  { id: "noxoutoftime", name: "Nox (Out of Time) Sprite", rarity: "Epic", color: "#CE93D8", ability: "All cooldown and recharge times are reduced! Reduction increases with each Level Up!", noVariants: true, drop: "0.0%" },
+  { id: "specks", name: "Specks Sprite", rarity: "Rare", color: "#81D4FA", ability: "Sprites in your inventory gain a percentage of the Sprite XP you gain. Percentage increases with each Level Up!", drop: "0.0%" },
+  { id: "stitchup", name: "Stitchup Sprite", rarity: "Rare", color: "#81D4FA", ability: "All healing effects now heal for more! Bonus increases with each Level Up!", drop: "0.0%" },
+  { id: "fixem", name: "Fixem Sprite", rarity: "Rare", color: "#81D4FA", ability: "Vehicles you ride have extra health and consume fuel more slowly. Extra health increases with each Level Up!", drop: "0.0%" },
+  { id: "burdie", name: "Burdie Sprite", rarity: "Epic", color: "#CE93D8", ability: "Allies near you get a portion of any healing consumable you use. Shared amount increases with each Level Up!", drop: "0.0%" },
+  { id: "durrry", name: "Durrry Sprite", rarity: "Epic", color: "#CE93D8", ability: "Chance to find food when looting containers and food grants bonus healing! Chance increases with each Level Up!", drop: "0.0%" },
+  { id: "maddival", name: "Maddival Sprite", rarity: "Epic", color: "#CE93D8", ability: "When your shield breaks, a shield bubble jr. spawns on top of you! Bubble duration increases with each Level Up!", drop: "0.0%" },
+  { id: "cammo", name: "Cammo Sprite", rarity: "Legendary", color: "#FFD700", ability: "Gain ammo with each Level Up! At max level, each elimination grants ammo!", drop: "0.0%" },
+  { id: "dirk", name: "Dirk Sprite", rarity: "Legendary", color: "#FFD700", ability: "Remaining crouched for a few seconds grants cloak for a duration. Duration increases with each Level Up!", drop: "0.0%" },
+  { id: "fin", name: "Fin Sprite", rarity: "Mythic", color: "#FF7043", ability: "While you're an Infinite and at max level, you can equip 2 Infinite rarity items. Eliminating other Infinites levels this sprite up to max.", drop: "0.0%" },
+];
+var VARIANTS_INF1=[
+  { key: "base", label: "Base", icon: "○", color: "#4FC3F7", bonus: "", drop: {} },
+  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.",
+    holofoilOnly: ["nox","specks","stitchup","fixem","burdie","durrry","maddival","cammo","dirk","fin"], drop: {} },
+];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
 var SEASONS={
