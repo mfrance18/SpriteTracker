@@ -45,6 +45,10 @@
     .vg .vc{width:calc(25% - 6px)}
     .vc{background-color:rgba(0,0,0,.3);background-image:radial-gradient(circle at 2px 2px, rgba(255,255,255,.06) 0 1px, transparent 1.2px);background-size:9px 9px;border:2px solid rgba(255,255,255,.1);border-radius:12px;padding:6px 4px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;transition:border-color .15s,box-shadow .15s,transform .15s;height:135px;justify-content:flex-start;overflow:hidden}
     .vc.pulse{transform:scale(1.08)}
+    @keyframes confetti-fall{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--dx),90px) rotate(var(--rot));opacity:0}}
+    .confetti-piece{position:fixed;width:6px;height:6px;border-radius:1px;pointer-events:none;z-index:400;animation:confetti-fall .7s ease-out forwards}
+    @keyframes level-pop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+    .lv.level-pop{animation:level-pop .35s ease}
     .vc img{width:66px;height:66px;object-fit:contain;display:block}
     .vl{font-size:12px;font-weight:700;line-height:1.2}
     .ck{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff;font-size:11px;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.35);line-height:1;align-items:center;justify-content:center;display:none}
@@ -864,6 +868,26 @@ var showNotMax=false;
 var showOwned=false;
 var showMastered=false;
 var searchQuery="";
+var FILTERS_KEY="sprite-checklist-filters";
+function saveFilters(){
+  ss(FILTERS_KEY,{rarityFilter:rarityFilter,variantFilter:variantFilter,showUnchecked:showUnchecked,showNotMax:showNotMax,showOwned:showOwned,showMastered:showMastered});
+}
+function loadFilters(){
+  var f=sg(FILTERS_KEY,null);
+  if(!f)return;
+  rarityFilter=f.rarityFilter||"All";
+  showUnchecked=!!f.showUnchecked;
+  showNotMax=!!f.showNotMax;
+  showOwned=!!f.showOwned;
+  showMastered=!!f.showMastered;
+  var vf=f.variantFilter||"All";
+  if(vf!=="All"){
+    var valid=false;
+    for(var i=0;i<VARIANTS.length;i++){if(VARIANTS[i].label===vf){valid=true;break;}}
+    vf=valid?vf:"All";
+  }
+  variantFilter=vf;
+}
 function isChecked(uid){return !!checkedSet[uid];}
 function toggleCheck(uid){if(checkedSet[uid]){delete checkedSet[uid];}else{checkedSet[uid]=true;}save();}
 function save(){var arr=Object.keys(checkedSet);ss(SK,arr);ss(SK+"-levels",levels);var _ck=seasonCloudKeys(activeSeason);cloudSet(_ck.checked,JSON.stringify(arr));cloudSet(_ck.levels,JSON.stringify(levels));}
@@ -1132,6 +1156,22 @@ function showMilestoneToast(pct){
   clearTimeout(el._t);
   el._t=setTimeout(function(){el.classList.remove("show");},2200);
 }
+function spawnConfetti(x,y){
+  var colors=["#FFD700","#FF4081","#40C4FF","#69F0AE","#FF6E40","#E040FB"];
+  for(var i=0;i<14;i++){
+    var p=document.createElement("div");
+    p.className="confetti-piece";
+    var dx=(Math.random()-0.5)*120;
+    var rot=(Math.random()*720-360)+"deg";
+    p.style.setProperty("--dx",dx+"px");
+    p.style.setProperty("--rot",rot);
+    p.style.left=x+"px";
+    p.style.top=y+"px";
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    document.body.appendChild(p);
+    (function(el){setTimeout(function(){el.remove();},750);})(p);
+  }
+}
 var _achToastQueue=[];
 function queueAchievementToasts(list){
   _achToastQueue=_achToastQueue.concat(list);
@@ -1204,7 +1244,7 @@ function buildFilters(){
       b.className="fb";
       b.textContent=r;
       if(rarityFilter===r){b.style.border="none";b.style.color="#fff";b.style.fontWeight="800";b.style.boxShadow=r==="All"?"0 2px 8px rgba(255,255,255,.25)":"0 2px 8px "+getColor(r)+"66";b.style.background=r==="All"?"linear-gradient(135deg,var(--accent1),var(--accent2))":"linear-gradient(135deg,"+getColor(r)+",var(--accent1))";}
-      b.onclick=function(){rarityFilter=r;render();};
+      b.onclick=function(){rarityFilter=r;saveFilters();render();};
       rfEl.appendChild(b);
     })(rs[i]);
   }
@@ -1214,25 +1254,25 @@ function buildFilters(){
   b1.className="fb";
   b1.textContent="Missing";
   if(showUnchecked){b1.style.border="none";b1.style.color="#fff";b1.style.fontWeight="800";b1.style.background="linear-gradient(135deg,var(--accent1),var(--accent2))";b1.style.boxShadow="0 2px 8px rgba(var(--accent1-rgb),.5)";}
-  b1.onclick=function(){showUnchecked=!showUnchecked;render();};
+  b1.onclick=function(){showUnchecked=!showUnchecked;saveFilters();render();};
   sfEl.appendChild(b1);
   var b3=document.createElement("button");
   b3.className="fb";
   b3.textContent="Owned";
   if(showOwned){b3.style.border="none";b3.style.color="#fff";b3.style.fontWeight="800";b3.style.background="linear-gradient(135deg,var(--accent1),var(--accent2))";b3.style.boxShadow="0 2px 8px rgba(var(--accent1-rgb),.5)";}
-  b3.onclick=function(){showOwned=!showOwned;render();};
+  b3.onclick=function(){showOwned=!showOwned;saveFilters();render();};
   sfEl.appendChild(b3);
   var b2=document.createElement("button");
   b2.className="fb";
   b2.textContent="Not Mastered";
   if(showNotMax){b2.style.border="none";b2.style.color="#fff";b2.style.fontWeight="800";b2.style.background="linear-gradient(135deg,var(--accent1),var(--accent2))";b2.style.boxShadow="0 2px 8px rgba(var(--accent1-rgb),.5)";}
-  b2.onclick=function(){showNotMax=!showNotMax;render();};
+  b2.onclick=function(){showNotMax=!showNotMax;saveFilters();render();};
   sfEl.appendChild(b2);
   var b4=document.createElement("button");
   b4.className="fb";
   b4.textContent="Mastered";
   if(showMastered){b4.style.border="none";b4.style.color="#fff";b4.style.fontWeight="800";b4.style.background="linear-gradient(135deg,var(--accent1),var(--accent2))";b4.style.boxShadow="0 2px 8px rgba(var(--accent1-rgb),.5)";}
-  b4.onclick=function(){showMastered=!showMastered;render();};
+  b4.onclick=function(){showMastered=!showMastered;saveFilters();render();};
   sfEl.appendChild(b4);
   var vfEl=document.getElementById("vf");
   vfEl.innerHTML="";
@@ -1246,7 +1286,7 @@ function buildFilters(){
     b.textContent=(vd?vd.icon+" ":"")+v;
     if(variantFilter===v&&vd){b.style.border="none";b.style.color="#fff";b.style.fontWeight="800";b.style.background="linear-gradient(135deg,"+vd.color+",var(--accent1))";b.style.boxShadow="0 2px 8px "+vd.color+"66";}
     if(variantFilter===v&&!vd){b.style.border="none";b.style.color="#1a1a1a";b.style.fontWeight="800";b.style.background="linear-gradient(135deg,#fff,rgba(255,255,255,.7))";b.style.boxShadow="0 2px 8px rgba(255,255,255,.35)";}
-    b.onclick=(function(vv){return function(){variantFilter=vv;render();};})(v);
+    b.onclick=(function(vv){return function(){variantFilter=vv;saveFilters();render();};})(v);
     el.appendChild(b);
   }
   makeVBtn("All", vfEl);
@@ -1290,10 +1330,17 @@ function makeLevelRow(uid,rc,crown){
   lv.textContent="Level "+(levels[uid]||1);
   slider.oninput=function(e){
     e.stopPropagation();
-    levels[uid]=parseInt(this.value);
+    var newVal=parseInt(this.value);
+    var changed=newVal!==levels[uid];
+    levels[uid]=newVal;
     save();
     this.style.background=buildSliderBg(this.value,"var(--accent1)");
     lv.textContent="Level "+this.value;
+    if(changed){
+      lv.classList.remove("level-pop");
+      void lv.offsetWidth;
+      lv.classList.add("level-pop");
+    }
     if(crown)crown.style.display=(parseInt(this.value)===5?"block":"none");
     updateStats();
   };
@@ -1344,6 +1391,8 @@ function makeCard(s,rc){
       if(navigator.vibrate)navigator.vibrate(15);
       card.classList.add("pulse");
       setTimeout(function(){card.classList.remove("pulse");},150);
+      var _r=card.getBoundingClientRect();
+      spawnConfetti(_r.left+_r.width/2,_r.top+_r.height/2);
     }
     if(isChecked(s.uid)&&!levels[s.uid]){levels[s.uid]=1;save();}
     if(!isChecked(s.uid)){delete levels[s.uid];save();}
@@ -1669,6 +1718,7 @@ function boot(){
   populateSeasonSelect();
   loadSeasonData();
   buildAllSprites();
+  loadFilters();
   initDustInput();
   for(var _sk in SEASONS){syncSeasonFromCloud(_sk,_sk===activeSeason);}
   syncDustFromCloud();
@@ -1758,6 +1808,7 @@ supabaseClient.auth.onAuthStateChange(function(event,session){
   <div id="stats-box">
     <div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--accent1);margin-bottom:14px;">📊 COLLECTION STATS</div>
     <div id="stats-content"></div>
+    <button class="settings-action" onclick="generateSummaryImage()">📸 Share Summary</button>
     <button id="stats-close" onclick="closeStatsOverlay()">Close</button>
   </div>
 </div>
@@ -1913,6 +1964,110 @@ function generateShareImage(){
       im.src=imgUrl;
     })(missing[i]);
   }
+}
+
+function generateSummaryImage(){
+  var total=ALL_SPRITES.length;
+  var found=Object.keys(checkedSet).length;
+  var mastered=0;
+  for(var k in checkedSet){if((levels[k]||0)===5)mastered++;}
+  var rarities=["Rare","Epic","Legendary","Mythic"];
+  var rarityFound={},rarityTotal={};
+  for(var i=0;i<ALL_SPRITES.length;i++){
+    var s=ALL_SPRITES[i];
+    rarityTotal[s.rarity]=(rarityTotal[s.rarity]||0)+1;
+    if(isChecked(s.uid))rarityFound[s.rarity]=(rarityFound[s.rarity]||0)+1;
+  }
+  var achCount=Object.keys(unlockedAch).length;
+
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.lineTo(x+w-r,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+
+  var W=420, H=620;
+  var canvas=document.getElementById("share-canvas");
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+
+  var bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,CURRENT_THEME.bg1);
+  bg.addColorStop(0.5,CURRENT_THEME.bg2);
+  bg.addColorStop(1,CURRENT_THEME.bg3);
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.textAlign="center";
+  ctx.fillStyle=CURRENT_THEME.accent1;
+  ctx.font="bold 14px -apple-system,sans-serif";
+  ctx.fillText("FORTNITE "+SEASONS[activeSeason].label.toUpperCase(),W/2,34);
+  ctx.fillStyle="#fff";
+  ctx.font="bold 24px -apple-system,sans-serif";
+  ctx.fillText("COLLECTION SUMMARY",W/2,64);
+
+  var foundPct=total>0?Math.round(found/total*100):0;
+  ctx.fillStyle="#fff";
+  ctx.font="bold 40px -apple-system,sans-serif";
+  ctx.fillText(found+" / "+total,W/2,122);
+  ctx.fillStyle=CURRENT_THEME.accent1;
+  ctx.font="bold 15px -apple-system,sans-serif";
+  ctx.fillText("SPRITES FOUND ("+foundPct+"%)",W/2,146);
+
+  // Overall progress bar
+  var barX=40,barW=W-80,barY=162,barH=10;
+  ctx.fillStyle="rgba(255,255,255,.15)";
+  roundRect(ctx,barX,barY,barW,barH,5);
+  ctx.fill();
+  ctx.fillStyle=CURRENT_THEME.accent1;
+  roundRect(ctx,barX,barY,barW*(foundPct/100),barH,5);
+  ctx.fill();
+
+  ctx.fillStyle="#FFD700";
+  ctx.font="bold 14px -apple-system,sans-serif";
+  ctx.fillText("👑 "+mastered+" mastered · 🏆 "+achCount+"/"+ACHIEVEMENTS.length+" achievements",W/2,200);
+
+  // Rarity breakdown
+  var ry=236;
+  ctx.font="bold 13px -apple-system,sans-serif";
+  for(var ri=0;ri<rarities.length;ri++){
+    var r=rarities[ri];
+    var rc=RARITY[r].color;
+    var rt=rarityTotal[r]||0, rf=rarityFound[r]||0;
+    var rpct=rt>0?Math.round(rf/rt*100):0;
+    ctx.textAlign="left";
+    ctx.fillStyle=rc;
+    ctx.fillText(RARITY[r].label,barX,ry);
+    ctx.textAlign="right";
+    ctx.fillStyle="#fff";
+    ctx.fillText(rf+"/"+rt+" ("+rpct+"%)",barX+barW,ry);
+    ctx.fillStyle="rgba(255,255,255,.15)";
+    roundRect(ctx,barX,ry+10,barW,8,4);
+    ctx.fill();
+    ctx.fillStyle=rc;
+    roundRect(ctx,barX,ry+10,barW*(rpct/100),8,4);
+    ctx.fill();
+    ry+=56;
+  }
+
+  ctx.textAlign="center";
+  ctx.fillStyle="rgba("+CURRENT_THEME.accent1rgb+",0.5)";
+  ctx.font="12px -apple-system,sans-serif";
+  ctx.fillText("Generated by Sprite Checklist",W/2,H-16);
+
+  var _img=document.getElementById("share-img");
+  if(_img)_img.src=canvas.toDataURL("image/png");
+  var _hint=document.getElementById("share-hint");
+  if(_hint)_hint.textContent=navigator.share?"Tap Share / Save to open share sheet":"Screenshot or right-click to save";
+  document.getElementById("share-overlay").classList.add("active");
 }
 
 function recoverData(){
