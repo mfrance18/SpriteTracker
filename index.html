@@ -1047,7 +1047,7 @@ function renderThemeOverlay(){
   var content=document.getElementById("theme-content");
   if(!content)return;
   content.innerHTML="";
-  var sections=[{key:"normal",label:"THEMES"},{key:"holiday",label:"HOLIDAY"}];
+  var sections=[{key:"normal",label:"DEFAULT"},{key:"holiday",label:"HOLIDAY"}];
   sections.forEach(function(sec){
     var inSection=THEMES.filter(function(t){return (t.category||"normal")===sec.key;});
     if(!inSection.length)return;
