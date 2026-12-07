@@ -93,6 +93,14 @@
     .ach-card.unlocked .ach-title{color:#FFD700;}
     .ach-desc{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
     .ach-card.unlocked .ach-desc{color:rgba(255,255,255,.7);}
+    #stats-overlay{display:none;position:fixed;inset:0;z-index:275;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
+    #stats-overlay.active{display:flex;}
+    #stats-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 20px rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:360px;width:88vw;padding:20px;}
+    #stats-close{width:100%;margin-top:14px;background:rgba(var(--accent1-rgb),.2);border:1.5px solid var(--accent1);box-shadow:0 0 12px rgba(var(--accent1-rgb),.4);border-radius:16px;color:var(--accent1);font-size:13px;font-weight:700;padding:10px;cursor:pointer;}
+    .stat-row{margin-bottom:14px}
+    .stat-row-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#fff;margin-bottom:4px}
+    .stat-bar{background:rgba(255,255,255,.1);border-radius:10px;height:6px}
+    .stat-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));transition:width .3s}
     #celebration{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.92);align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:32px;}
     #celebration.active{display:flex;}
     #celebration h2{font-size:22px;font-weight:900;letter-spacing:1px;margin:0;line-height:1.3;}
@@ -173,9 +181,12 @@
       <span style="color:rgba(255,255,255,.9);font-size:12px;">Sprite Dust</span>
     </div>
   </div>
-  <div style="display:flex;justify-content:center;margin-top:6px;">
+  <div style="display:flex;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
     <div onclick="openAchievementsOverlay()" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent1-rgb),.25);box-shadow:0 0 10px rgba(var(--accent1-rgb),.3);border-radius:20px;padding:4px 14px;cursor:pointer;">
       <span>🏆</span><span style="color:rgba(255,255,255,.9);font-size:12px;font-weight:700;">Achievements <span id="ach-pill-count">0/15</span></span>
+    </div>
+    <div onclick="openStatsOverlay()" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent1-rgb),.25);box-shadow:0 0 10px rgba(var(--accent1-rgb),.3);border-radius:20px;padding:4px 14px;cursor:pointer;">
+      <span>📊</span><span style="color:rgba(255,255,255,.9);font-size:12px;font-weight:700;">Stats</span>
     </div>
   </div>
   <div id="search-wrap" style="padding:10px 40px 2px">
@@ -1020,6 +1031,37 @@ function renderAchievementsOverlay(){
 }
 function openAchievementsOverlay(){renderAchievementsOverlay();document.getElementById("achievements-overlay").classList.add("active");}
 function closeAchievementsOverlay(){document.getElementById("achievements-overlay").classList.remove("active");}
+function renderStatsOverlay(){
+  var stats=computeGlobalStats();
+  var c=document.getElementById("stats-content");
+  if(!c)return;
+  c.innerHTML="";
+  var seasonHeader=document.createElement("div");
+  seasonHeader.style.cssText="font-size:12px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.5);margin:4px 0 8px;";
+  seasonHeader.textContent="BY SEASON";
+  c.appendChild(seasonHeader);
+  stats.perSeason.forEach(function(sn){
+    var pct=sn.total>0?Math.round(sn.found/sn.total*100):0;
+    var row=document.createElement("div");
+    row.className="stat-row";
+    row.innerHTML="<div class='stat-row-label'><span>"+sn.label+"</span><span>"+sn.found+"/"+sn.total+" ("+pct+"%) · "+sn.mastered+" mastered</span></div><div class='stat-bar'><div class='stat-bar-fill' style='width:"+pct+"%'></div></div>";
+    c.appendChild(row);
+  });
+  var rarityHeader=document.createElement("div");
+  rarityHeader.style.cssText="font-size:12px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.5);margin:18px 0 8px;";
+  rarityHeader.textContent="BY RARITY";
+  c.appendChild(rarityHeader);
+  ["Rare","Epic","Legendary","Mythic"].forEach(function(r){
+    var total=stats.rarityTotal[r]||0, found=stats.rarityFound[r]||0;
+    var pct=total>0?Math.round(found/total*100):0;
+    var row=document.createElement("div");
+    row.className="stat-row";
+    row.innerHTML="<div class='stat-row-label'><span style='color:"+RARITY[r].color+"'>"+RARITY[r].label+"</span><span>"+found+"/"+total+" ("+pct+"%)</span></div><div class='stat-bar'><div class='stat-bar-fill' style='width:"+pct+"%;background:"+RARITY[r].color+"'></div></div>";
+    c.appendChild(row);
+  });
+}
+function openStatsOverlay(){renderStatsOverlay();document.getElementById("stats-overlay").classList.add("active");}
+function closeStatsOverlay(){document.getElementById("stats-overlay").classList.remove("active");}
 
 var _prevFound=0,_prevMastered=0,_hitMilestones={},_statsInitialized=false;
 var MILESTONES=[25,50,75];
@@ -1375,7 +1417,7 @@ function getSeasonLevels(season){
 function computeGlobalStats(){
   var s={totalFound:0,totalPossible:0,totalMastered:0,
     rarityFound:{},rarityTotal:{},anySeasonFullyFound:false,anySeasonFullyMastered:false,
-    completeVariantSets:0,maxDust:parseInt(localStorage.getItem(DUST_KEY),10)||0};
+    completeVariantSets:0,maxDust:parseInt(localStorage.getItem(DUST_KEY),10)||0,perSeason:[]};
   for(var season in SEASON_SPRITE_SRC){
     var src=SEASON_SPRITE_SRC[season];
     var list=buildSpriteIdsForSeason(src.base,src.variants);
@@ -1400,6 +1442,7 @@ function computeGlobalStats(){
     s.totalFound+=found; s.totalPossible+=list.length; s.totalMastered+=mastered;
     if(list.length>0&&found===list.length)s.anySeasonFullyFound=true;
     if(list.length>0&&mastered===list.length)s.anySeasonFullyMastered=true;
+    s.perSeason.push({season:season,label:SEASONS[season].label,found:found,total:list.length,mastered:mastered});
   }
   return s;
 }
@@ -1650,6 +1693,13 @@ supabaseClient.auth.onAuthStateChange(function(event,session){
     <div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--accent1);margin-bottom:14px;">🏆 ACHIEVEMENTS</div>
     <div id="achievements-content"></div>
     <button id="achievements-close" onclick="closeAchievementsOverlay()">Close</button>
+  </div>
+</div>
+<div id="stats-overlay" onclick="if(event.target===this)closeStatsOverlay()">
+  <div id="stats-box">
+    <div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--accent1);margin-bottom:14px;">📊 COLLECTION STATS</div>
+    <div id="stats-content"></div>
+    <button id="stats-close" onclick="closeStatsOverlay()">Close</button>
   </div>
 </div>
 <div style="text-align:center;padding:20px 16px 60px;"><button onclick="recoverData()" style="background:rgba(var(--accent1-rgb),.1);border:1px solid rgba(var(--accent1-rgb),.3);border-radius:20px;color:rgba(var(--accent1-rgb),.6);font-size:12px;font-weight:700;padding:7px 16px;cursor:pointer;">⚠️ Restore previous save data</button></div>
