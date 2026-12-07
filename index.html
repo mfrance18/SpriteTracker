@@ -81,6 +81,18 @@
     .theme-swatch.active{border-color:#fff;}
     .theme-swatch-dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;}
     .theme-swatch-label{font-size:13px;font-weight:700;color:#fff;}
+    #achievements-overlay{display:none;position:fixed;inset:0;z-index:270;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
+    #achievements-overlay.active{display:flex;}
+    #achievements-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 20px rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:360px;width:88vw;padding:20px;}
+    #achievements-close{width:100%;margin-top:14px;background:rgba(var(--accent1-rgb),.2);border:1.5px solid var(--accent1);box-shadow:0 0 12px rgba(var(--accent1-rgb),.4);border-radius:16px;color:var(--accent1);font-size:13px;font-weight:700;padding:10px;cursor:pointer;}
+    .ach-card{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);}
+    .ach-card.unlocked{border-color:#FFD700;box-shadow:0 0 10px rgba(255,215,0,.3);background:rgba(255,215,0,.06);}
+    .ach-icon{font-size:26px;flex-shrink:0;filter:grayscale(1);opacity:.4;}
+    .ach-card.unlocked .ach-icon{filter:none;opacity:1;}
+    .ach-title{font-size:13px;font-weight:700;color:rgba(255,255,255,.5);}
+    .ach-card.unlocked .ach-title{color:#FFD700;}
+    .ach-desc{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
+    .ach-card.unlocked .ach-desc{color:rgba(255,255,255,.7);}
     #celebration{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.92);align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:32px;}
     #celebration.active{display:flex;}
     #celebration h2{font-size:22px;font-weight:900;letter-spacing:1px;margin:0;line-height:1.3;}
@@ -92,6 +104,8 @@
     #share-canvas{max-width:92vw;max-height:75vh;border-radius:16px;}
     #milestone-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);z-index:150;background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.5);border-radius:14px;padding:10px 18px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4),0 0 14px rgba(var(--accent1-rgb),.4);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
     #milestone-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #achievement-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);z-index:150;background:#2a1f05;border:1.5px solid #FFD700;border-radius:14px;padding:10px 18px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#FFD700;box-shadow:0 6px 20px rgba(0,0,0,.4),0 0 14px rgba(255,215,0,.4);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+    #achievement-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     #share-actions{display:flex;gap:12px;}
     #share-actions button{background:rgba(var(--accent1-rgb),.2);border:1.5px solid var(--accent1);box-shadow:0 0 12px rgba(var(--accent1-rgb),.4);border-radius:20px;color:var(--accent1);font-size:15px;font-weight:700;padding:10px 22px;cursor:pointer;}
     #auth-screen{display:none;position:fixed;inset:0;z-index:500;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;}
@@ -157,6 +171,11 @@
       <img src="https://raw.githubusercontent.com/missashki-eng/Sprites/main/spritedust.webp" alt="Sprite Dust" style="width:14px;height:14px;object-fit:contain;" />
       <input type="text" id="dust-input" inputmode="numeric" placeholder="0" style="width:92px;background:transparent;border:none;color:var(--accent1);font-size:14px;font-weight:700;outline:none;-webkit-appearance:none;text-align:right;" />
       <span style="color:rgba(255,255,255,.9);font-size:12px;">Sprite Dust</span>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:6px;">
+    <div onclick="openAchievementsOverlay()" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent1-rgb),.25);box-shadow:0 0 10px rgba(var(--accent1-rgb),.3);border-radius:20px;padding:4px 14px;cursor:pointer;">
+      <span>🏆</span><span style="color:rgba(255,255,255,.9);font-size:12px;font-weight:700;">Achievements <span id="ach-pill-count">0/15</span></span>
     </div>
   </div>
   <div id="search-wrap" style="padding:10px 40px 2px">
@@ -772,6 +791,7 @@ function syncSeasonFromCloud(season,isActive){
       if(localLv&&Object.keys(localLv).length)cloudSet(k.levels,JSON.stringify(localLv));
     }
     if(isActive){buildAllSprites();render();}
+    else{checkAchievements(true);}
   });
 }
 function syncDustFromCloud(){
@@ -849,6 +869,31 @@ function syncLobbyFromCloud(){
       if(localArr.length)cloudSet(LOBBY_KEY,JSON.stringify(localArr));
     }
     renderLobbyHacks();
+  });
+}
+
+var ACH_KEY="sprite-achievements-unlocked";
+var unlockedAch={};
+(function(){
+  var arr=sg(ACH_KEY,[]);
+  if(Array.isArray(arr))for(var i=0;i<arr.length;i++)unlockedAch[arr[i]]=true;
+})();
+function saveAchievements(){var arr=Object.keys(unlockedAch);ss(ACH_KEY,arr);cloudSet(ACH_KEY,JSON.stringify(arr));}
+function syncAchievementsFromCloud(){
+  cloudGet(ACH_KEY).then(function(remote){
+    if(remote!==null){
+      try{
+        var arr=JSON.parse(remote);
+        if(Array.isArray(arr)){
+          ss(ACH_KEY,arr);
+          unlockedAch={};for(var i=0;i<arr.length;i++)unlockedAch[arr[i]]=true;
+        }
+      }catch(e){}
+    } else {
+      var localArr=Object.keys(unlockedAch);
+      if(localArr.length)cloudSet(ACH_KEY,JSON.stringify(localArr));
+    }
+    checkAchievements(true);
   });
 }
 
@@ -950,6 +995,31 @@ function renderThemeOverlay(){
 }
 function openThemeOverlay(){renderThemeOverlay();document.getElementById("theme-overlay").classList.add("active");}
 function closeThemeOverlay(){document.getElementById("theme-overlay").classList.remove("active");}
+function renderAchievementsOverlay(){
+  var content=document.getElementById("achievements-content");
+  if(!content)return;
+  content.innerHTML="";
+  for(var i=0;i<ACHIEVEMENTS.length;i++){
+    var a=ACHIEVEMENTS[i], unlocked=!!unlockedAch[a.id];
+    var row=document.createElement("div");
+    row.className="ach-card"+(unlocked?" unlocked":"");
+    var icon=document.createElement("span");
+    icon.className="ach-icon";
+    icon.textContent=unlocked?a.icon:"🔒";
+    var textWrap=document.createElement("div");
+    var title=document.createElement("div");
+    title.className="ach-title";
+    title.textContent=a.title;
+    var desc=document.createElement("div");
+    desc.className="ach-desc";
+    desc.textContent=a.desc;
+    textWrap.appendChild(title);textWrap.appendChild(desc);
+    row.appendChild(icon);row.appendChild(textWrap);
+    content.appendChild(row);
+  }
+}
+function openAchievementsOverlay(){renderAchievementsOverlay();document.getElementById("achievements-overlay").classList.add("active");}
+function closeAchievementsOverlay(){document.getElementById("achievements-overlay").classList.remove("active");}
 
 var _prevFound=0,_prevMastered=0,_hitMilestones={},_statsInitialized=false;
 var MILESTONES=[25,50,75];
@@ -959,6 +1029,20 @@ function showMilestoneToast(pct){
   el.classList.add("show");
   clearTimeout(el._t);
   el._t=setTimeout(function(){el.classList.remove("show");},2200);
+}
+var _achToastQueue=[];
+function queueAchievementToasts(list){
+  _achToastQueue=_achToastQueue.concat(list);
+  if(_achToastQueue.length===list.length)showNextAchievementToast();
+}
+function showNextAchievementToast(){
+  if(!_achToastQueue.length)return;
+  var a=_achToastQueue.shift();
+  var el=document.getElementById("achievement-toast");
+  el.textContent=a.icon+" Achievement Unlocked: "+a.title;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.classList.remove("show");setTimeout(showNextAchievementToast,300);},2400);
 }
 function updateStats(){
   var total=ALL_SPRITES.length;
@@ -989,8 +1073,24 @@ function updateStats(){
   } else if(total>0&&found===total&&_prevFound<total&&mastered<total&&_statsInitialized){
     showCelebration("✨","YOU'VE COMPLETED YOUR COLLECTION!","You found every single sprite. Amazing!",false);
   }
+  checkAchievements(!_statsInitialized);
   _statsInitialized=true;
   _prevFound=found;_prevMastered=mastered;
+}
+function checkAchievements(suppressToast){
+  var stats=computeGlobalStats();
+  var newly=[];
+  for(var i=0;i<ACHIEVEMENTS.length;i++){
+    var a=ACHIEVEMENTS[i];
+    if(!unlockedAch[a.id]&&a.check(stats)){ unlockedAch[a.id]=true; newly.push(a); }
+  }
+  if(newly.length){ saveAchievements(); }
+  updateAchievementsPill();
+  if(newly.length&&!suppressToast)queueAchievementToasts(newly);
+}
+function updateAchievementsPill(){
+  var el=document.getElementById("ach-pill-count");
+  if(el)el.textContent=Object.keys(unlockedAch).length+"/"+ACHIEVEMENTS.length;
 }
 function buildFilters(){
   var rs=["All","Rare","Epic","Legendary","Mythic"];
@@ -1238,6 +1338,89 @@ function render(){
   }
 }
 var SPRITE_IMGS_S3=SPRITE_IMGS,SPRITES_BASE_S3=SPRITES_BASE,VARIANTS_S3=VARIANTS;
+
+// ---- Achievements: season-agnostic progress helpers ----
+var SEASON_SPRITE_SRC={
+  ch7s3:{base:SPRITES_BASE_S3,variants:VARIANTS_S3},
+  ch7s4:{base:SPRITES_BASE_S4,variants:VARIANTS_S4},
+  ch7ms:{base:SPRITES_BASE_MS,variants:VARIANTS_MS},
+  infs1:{base:SPRITES_BASE_INF1,variants:VARIANTS_INF1}
+};
+function buildSpriteIdsForSeason(base,variants){
+  var list=[];
+  for(var _i=0;_i<base.length;_i++){
+    var _s=base[_i];
+    if(_s.noVariants){
+      list.push({uid:_s.id+"_only",spriteId:_s.id,rarity:_s.rarity,noVariants:true});
+    } else {
+      for(var _j=0;_j<variants.length;_j++){
+        var _v=variants[_j];
+        if(_v.holofoilOnly&&_v.holofoilOnly.indexOf(_s.id)===-1)continue;
+        list.push({uid:_s.id+"_"+_v.key,spriteId:_s.id,rarity:_s.rarity});
+      }
+    }
+  }
+  return list;
+}
+function getSeasonChecked(season){
+  if(season===activeSeason)return checkedSet;
+  var arr=sg("fortnite-sprite-checklist-v4-"+season,[]);
+  var m={};for(var i=0;i<arr.length;i++)m[arr[i]]=true;
+  return m;
+}
+function getSeasonLevels(season){
+  if(season===activeSeason)return levels;
+  return sg("fortnite-sprite-checklist-v4-"+season+"-levels",{});
+}
+function computeGlobalStats(){
+  var s={totalFound:0,totalPossible:0,totalMastered:0,
+    rarityFound:{},rarityTotal:{},anySeasonFullyFound:false,anySeasonFullyMastered:false,
+    completeVariantSets:0,maxDust:parseInt(localStorage.getItem(DUST_KEY),10)||0};
+  for(var season in SEASON_SPRITE_SRC){
+    var src=SEASON_SPRITE_SRC[season];
+    var list=buildSpriteIdsForSeason(src.base,src.variants);
+    var checked=getSeasonChecked(season), lv=getSeasonLevels(season);
+    var found=0, mastered=0, groups={};
+    for(var i=0;i<list.length;i++){
+      var e=list[i];
+      s.rarityTotal[e.rarity]=(s.rarityTotal[e.rarity]||0)+1;
+      var owned=!!checked[e.uid];
+      if(owned){
+        found++;
+        s.rarityFound[e.rarity]=(s.rarityFound[e.rarity]||0)+1;
+        if((lv[e.uid]||0)===5)mastered++;
+      }
+      if(!e.noVariants){ (groups[e.spriteId]=groups[e.spriteId]||[]).push(e.uid); }
+    }
+    for(var sid in groups){
+      var g=groups[sid], complete=true;
+      for(var gi=0;gi<g.length;gi++){ if(!checked[g[gi]]){ complete=false; break; } }
+      if(complete)s.completeVariantSets++;
+    }
+    s.totalFound+=found; s.totalPossible+=list.length; s.totalMastered+=mastered;
+    if(list.length>0&&found===list.length)s.anySeasonFullyFound=true;
+    if(list.length>0&&mastered===list.length)s.anySeasonFullyMastered=true;
+  }
+  return s;
+}
+var ACHIEVEMENTS=[
+  { id:"find_1", icon:"🎉", title:"First Find", desc:"Own your first sprite.", check:function(s){return s.totalFound>=1;} },
+  { id:"find_10", icon:"📦", title:"Getting Started", desc:"Own 10 sprites, across any seasons.", check:function(s){return s.totalFound>=10;} },
+  { id:"find_50", icon:"🗃️", title:"Serious Collector", desc:"Own 50 sprites, across any seasons.", check:function(s){return s.totalFound>=50;} },
+  { id:"find_100", icon:"🏛️", title:"Master Collector", desc:"Own 100 sprites, across any seasons.", check:function(s){return s.totalFound>=100;} },
+  { id:"find_all", icon:"🌌", title:"Full Vault", desc:"Own every sprite in every season.", check:function(s){return s.totalFound>0&&s.totalFound===s.totalPossible;} },
+  { id:"master_1", icon:"🌟", title:"First Level Up", desc:"Reach max level on your first sprite.", check:function(s){return s.totalMastered>=1;} },
+  { id:"master_10", icon:"🔥", title:"Elite Trainer", desc:"Max level 10 sprites, across any seasons.", check:function(s){return s.totalMastered>=10;} },
+  { id:"master_50", icon:"👑", title:"Grandmaster", desc:"Max level 50 sprites, across any seasons.", check:function(s){return s.totalMastered>=50;} },
+  { id:"rarity_legendary", icon:"🏆", title:"Legendary Hoarder", desc:"Own every Legendary sprite across every season.", check:function(s){return (s.rarityTotal.Legendary||0)>0&&s.rarityFound.Legendary===s.rarityTotal.Legendary;} },
+  { id:"rarity_mythic", icon:"💎", title:"Mythic Hunter", desc:"Own every Mythic sprite across every season.", check:function(s){return (s.rarityTotal.Mythic||0)>0&&s.rarityFound.Mythic===s.rarityTotal.Mythic;} },
+  { id:"season_full", icon:"✅", title:"Season Champion", desc:"Reach 100% found in any single season.", check:function(s){return s.anySeasonFullyFound;} },
+  { id:"season_flawless", icon:"💫", title:"Flawless Season", desc:"Reach 100% mastered in any single season.", check:function(s){return s.anySeasonFullyMastered;} },
+  { id:"set_1", icon:"🧩", title:"Complete Set", desc:"Own every variant of one sprite.", check:function(s){return s.completeVariantSets>=1;} },
+  { id:"set_10", icon:"🎨", title:"Variant Virtuoso", desc:"Own every variant of 10 different sprites.", check:function(s){return s.completeVariantSets>=10;} },
+  { id:"dust_500", icon:"💰", title:"Dust Baron", desc:"Accumulate 500 Sprite Dust.", check:function(s){return s.maxDust>=500;} }
+];
+
 function loadSeasonData(){
   if(activeSeason==="ch7s4"){
     SPRITE_IMGS=SPRITE_IMGS_S4;
@@ -1389,6 +1572,8 @@ function boot(){
   renderLobbyHacks();
   syncLobbyFromCloud();
   syncThemeFromCloud();
+  syncAchievementsFromCloud();
+  updateAchievementsPill();
   try{render();}catch(e){
     var errDiv=document.createElement("div");
     errDiv.style.cssText="text-align:center;padding:40px 20px;color:var(--accent1);";
@@ -1460,9 +1645,17 @@ supabaseClient.auth.onAuthStateChange(function(event,session){
     <button id="theme-close" onclick="closeThemeOverlay()">Close</button>
   </div>
 </div>
+<div id="achievements-overlay" onclick="if(event.target===this)closeAchievementsOverlay()">
+  <div id="achievements-box">
+    <div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--accent1);margin-bottom:14px;">🏆 ACHIEVEMENTS</div>
+    <div id="achievements-content"></div>
+    <button id="achievements-close" onclick="closeAchievementsOverlay()">Close</button>
+  </div>
+</div>
 <div style="text-align:center;padding:20px 16px 60px;"><button onclick="recoverData()" style="background:rgba(var(--accent1-rgb),.1);border:1px solid rgba(var(--accent1-rgb),.3);border-radius:20px;color:rgba(var(--accent1-rgb),.6);font-size:12px;font-weight:700;padding:7px 16px;cursor:pointer;">⚠️ Restore previous save data</button></div>
 <canvas id="fireworks"></canvas>
 <div id="milestone-toast"></div>
+<div id="achievement-toast"></div>
 <div id="celebration">
   <div id="cel-emoji" style="font-size:48px;"></div>
   <h2 id="cel-title" style="color:var(--accent1);"></h2>
