@@ -71,6 +71,11 @@
     #share-btn-text,#settings-btn-text,#lobby-btn-text{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,opacity .2s ease;}
     #share-btn:hover #share-btn-text,#share-btn:active #share-btn-text,#share-btn:focus #share-btn-text,#settings-btn:hover #settings-btn-text,#settings-btn:active #settings-btn-text,#settings-btn:focus #settings-btn-text,#lobby-btn:hover #lobby-btn-text,#lobby-btn:active #lobby-btn-text,#lobby-btn:focus #lobby-btn-text{max-width:160px;opacity:1;}
     #hdr-fab-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+    #filters-toggle{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:8px 0 4px;color:rgba(255,255,255,.7);font-size:12px;font-weight:800;letter-spacing:1px;}
+    #filters-toggle-arrow{display:inline-block;transition:transform .2s ease;}
+    #filters-toggle-arrow.closed{transform:rotate(-90deg);}
+    #filters-collapse{overflow:hidden;max-height:700px;transition:max-height .3s ease,opacity .25s ease;opacity:1;}
+    #filters-collapse.collapsed{max-height:0;opacity:0;}
     #top-btn{display:block;margin:28px auto 60px;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 24px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
     #lobby-btn{display:none;position:fixed;bottom:24px;right:16px;z-index:100;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 20px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
     #lobby-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
@@ -203,13 +208,18 @@
   <div id="search-wrap" style="padding:10px 40px 2px">
     <input type="text" id="search-input" placeholder="&#128269; Search..." style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent1-rgb),.25);box-shadow:0 0 10px rgba(var(--accent1-rgb),.3);border-radius:20px;color:#fff;font-size:13px;padding:6px 12px;outline:none;-webkit-appearance:none;" />
   </div>
-  <div class="fr" id="rf"></div>
-  <div style="height:1px;background:rgba(var(--accent1-rgb),.4);margin:12px 30px;"></div>
-  <div class="fr" id="vf"></div>
-  <div class="fr" id="vf2"></div>
-  <div id="vbonus" style="display:none;text-align:center;font-size:12px;color:rgba(255,255,255,.55);padding:4px 12px 0;line-height:1.3;"></div>
-  <div style="height:1px;background:rgba(var(--accent1-rgb),.4);margin:12px 30px;"></div>
-  <div class="fr" id="sf"></div>
+  <div id="filters-toggle" onclick="toggleFiltersCollapse()">
+    <span>FILTERS</span><span id="filters-toggle-arrow">▾</span>
+  </div>
+  <div id="filters-collapse">
+    <div class="fr" id="rf"></div>
+    <div style="height:1px;background:rgba(var(--accent1-rgb),.4);margin:12px 30px;"></div>
+    <div class="fr" id="vf"></div>
+    <div class="fr" id="vf2"></div>
+    <div id="vbonus" style="display:none;text-align:center;font-size:12px;color:rgba(255,255,255,.55);padding:4px 12px 0;line-height:1.3;"></div>
+    <div style="height:1px;background:rgba(var(--accent1-rgb),.4);margin:12px 30px;"></div>
+    <div class="fr" id="sf"></div>
+  </div>
   <div id="hdr-fab-row">
     <button id="share-btn" onclick="generateShareImage()">📸<span id="share-btn-text"> Sprites I Need</span></button>
     <button id="settings-btn" onclick="openSettingsOverlay()">⚙️<span id="settings-btn-text"> Settings</span></button>
@@ -887,6 +897,19 @@ function loadFilters(){
     vf=valid?vf:"All";
   }
   variantFilter=vf;
+}
+var FILTERS_OPEN_KEY="sprite-checklist-filters-open";
+function toggleFiltersCollapse(){
+  var open=!sg(FILTERS_OPEN_KEY,false);
+  ss(FILTERS_OPEN_KEY,open);
+  applyFiltersCollapseState();
+}
+function applyFiltersCollapseState(){
+  var open=sg(FILTERS_OPEN_KEY,false);
+  var el=document.getElementById("filters-collapse");
+  var arrow=document.getElementById("filters-toggle-arrow");
+  if(el)el.classList.toggle("collapsed",!open);
+  if(arrow)arrow.classList.toggle("closed",!open);
 }
 function isChecked(uid){return !!checkedSet[uid];}
 function toggleCheck(uid){if(checkedSet[uid]){delete checkedSet[uid];}else{checkedSet[uid]=true;}save();}
@@ -1723,6 +1746,7 @@ function boot(){
   loadSeasonData();
   buildAllSprites();
   loadFilters();
+  applyFiltersCollapseState();
   initDustInput();
   for(var _sk in SEASONS){syncSeasonFromCloud(_sk,_sk===activeSeason);}
   syncDustFromCloud();
