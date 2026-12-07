@@ -64,8 +64,8 @@
     .ls::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--thumb-color,var(--accent1));cursor:pointer}
     .lv{font-size:12px;font-weight:800;text-align:center;margin-top:1px}
     #share-btn,#settings-btn{background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:12px;font-weight:800;padding:7px 10px;cursor:pointer;box-shadow:0 3px 12px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
-    #share-btn-text,#settings-btn-text{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,opacity .2s ease;}
-    #share-btn:hover #share-btn-text,#share-btn:active #share-btn-text,#share-btn:focus #share-btn-text,#settings-btn:hover #settings-btn-text,#settings-btn:active #settings-btn-text,#settings-btn:focus #settings-btn-text{max-width:160px;opacity:1;}
+    #share-btn-text,#settings-btn-text,#lobby-btn-text{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,opacity .2s ease;}
+    #share-btn:hover #share-btn-text,#share-btn:active #share-btn-text,#share-btn:focus #share-btn-text,#settings-btn:hover #settings-btn-text,#settings-btn:active #settings-btn-text,#settings-btn:focus #settings-btn-text,#lobby-btn:hover #lobby-btn-text,#lobby-btn:active #lobby-btn-text,#lobby-btn:focus #lobby-btn-text{max-width:160px;opacity:1;}
     #hdr-fab-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
     #top-btn{display:block;margin:28px auto 60px;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 24px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
     #lobby-btn{display:none;position:fixed;bottom:24px;right:16px;z-index:100;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 20px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
@@ -1729,7 +1729,7 @@ supabaseClient.auth.onAuthStateChange(function(event,session){
   }
 });
 </script>
-<button id="lobby-btn" onclick="openLobbyOverlay()">⚡ Lobby Hacks</button>
+<button id="lobby-btn" onclick="openLobbyOverlay()">⚡<span id="lobby-btn-text"> Lobby Hacks</span></button>
 <div id="lobby-overlay" onclick="if(event.target===this)closeLobbyOverlay()">
   <div id="lobby-box">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
