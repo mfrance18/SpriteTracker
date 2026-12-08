@@ -54,6 +54,7 @@
     .ck{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff;font-size:11px;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.35);line-height:1;align-items:center;justify-content:center;display:none}
     .ls{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;cursor:pointer;background:rgba(255,255,255,.15)}
     .lv{font-size:12px;font-weight:800;text-align:center;margin-top:2px}
+    .un{font-size:11px;color:rgba(255,255,255,.35);text-align:center;margin-top:5px}
     #dust-section{padding:12px 12px 0}
     #dust-box{background:rgba(255,255,255,.04);border:1.5px solid rgba(var(--accent1-rgb),.3);box-shadow:0 0 12px rgba(var(--accent1-rgb),.3);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px}
     #dust-icon{font-size:20px;line-height:1}
@@ -1427,6 +1428,11 @@ function makeCard(s,rc){
   var levelRow=makeLevelRow(s.uid,rc,crown);
   levelRow.style.display=isChecked(s.uid)?"flex":"none";
   card.appendChild(levelRow);
+  var unownedNote=document.createElement("div");
+  unownedNote.className="un";
+  unownedNote.textContent="🤍 Not collected yet";
+  unownedNote.style.display=isChecked(s.uid)?"none":"block";
+  card.appendChild(unownedNote);
   card.onclick=function(){
     var justChecked=!isChecked(s.uid);
     toggleCheck(s.uid);
@@ -1441,6 +1447,7 @@ function makeCard(s,rc){
     if(!isChecked(s.uid)){delete levels[s.uid];save();}
     updateStats();
     levelRow.style.display=isChecked(s.uid)?"flex":"none";
+    unownedNote.style.display=isChecked(s.uid)?"none":"block";
     crown.style.display=(isChecked(s.uid)&&levels[s.uid]===5)?"block":"none";
     card.style.borderColor=isChecked(s.uid)?"var(--accent1)":"rgba(255,255,255,.2)";
     card.style.boxShadow=isChecked(s.uid)?"0 0 14px rgba(var(--accent1-rgb),.45)":"none";
