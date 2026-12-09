@@ -1284,14 +1284,16 @@ function updateAchievementsPill(){
 }
 function buildFilters(){
   var rs=["All","Rare","Epic","Legendary","Mythic"];
+  if(UNVAULTED_BY_SEASON[activeSeason])rs.push("Unvaulted");
   var rfEl=document.getElementById("rf");
   rfEl.innerHTML="";
   for(var i=0;i<rs.length;i++){
     (function(r){
       var b=document.createElement("button");
       b.className="fb";
-      b.textContent=r;
-      if(rarityFilter===r){b.style.border="none";b.style.color="#fff";b.style.fontWeight="800";b.style.boxShadow=r==="All"?"0 2px 8px rgba(255,255,255,.25)":"0 2px 8px "+getColor(r)+"66";b.style.background=r==="All"?"linear-gradient(135deg,var(--accent1),var(--accent2))":"linear-gradient(135deg,"+getColor(r)+",var(--accent1))";}
+      b.textContent=r==="Unvaulted"?"🔓 Unvaulted":r;
+      var rc=r==="Unvaulted"?"#9E9E9E":getColor(r);
+      if(rarityFilter===r){b.style.border="none";b.style.color="#fff";b.style.fontWeight="800";b.style.boxShadow=r==="All"?"0 2px 8px rgba(255,255,255,.25)":"0 2px 8px "+rc+"66";b.style.background=r==="All"?"linear-gradient(135deg,var(--accent1),var(--accent2))":"linear-gradient(135deg,"+rc+",var(--accent1))";}
       b.onclick=function(){rarityFilter=r;saveFilters();render();};
       rfEl.appendChild(b);
     })(rs[i]);
@@ -1565,13 +1567,29 @@ function renderUnvaultedSection(){
   container.innerHTML="";
   var cfg=UNVAULTED_BY_SEASON[activeSeason];
   if(!cfg){container.style.display="none";return;}
+  var src=SEASON_SPRITE_SRC[cfg.sourceSeason];
+  var fullList=buildSpriteListFull(src.base,src.variants,cfg.spriteIds);
+  var list=fullList;
+  if(showUnchecked||showNotMax||showOwned||showMastered){
+    var checked=getSeasonChecked(cfg.sourceSeason);
+    var srcLevels=getSeasonLevels(cfg.sourceSeason);
+    list=[];
+    for(var fi=0;fi<fullList.length;fi++){
+      var fs=fullList[fi];
+      var owned=!!checked[fs.uid];
+      var passUnchecked=showUnchecked&&!owned;
+      var passNotMax=showNotMax&&owned&&(srcLevels[fs.uid]||0)<5;
+      var passOwned=showOwned&&owned;
+      var passMastered=showMastered&&owned&&(srcLevels[fs.uid]||0)===5;
+      if(passUnchecked||passNotMax||passOwned||passMastered)list.push(fs);
+    }
+  }
+  if(list.length===0){container.style.display="none";return;}
   container.style.display="block";
   var header=document.createElement("div");
   header.style.cssText="display:flex;align-items:center;gap:10px;margin:18px 4px 12px;";
   header.innerHTML="<span style='font-size:13px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.55);white-space:nowrap;'>🔓 UNVAULTED</span><div style='flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.3),transparent);'></div>";
   container.appendChild(header);
-  var src=SEASON_SPRITE_SRC[cfg.sourceSeason];
-  var list=buildSpriteListFull(src.base,src.variants,cfg.spriteIds);
   var grid=document.createElement("div");
   grid.className="vg";
   for(var i=0;i<list.length;i++){
@@ -1580,6 +1598,7 @@ function renderUnvaultedSection(){
   container.appendChild(grid);
 }
 function render(){
+  if(rarityFilter==="Unvaulted"&&!UNVAULTED_BY_SEASON[activeSeason])rarityFilter="All";
   buildFilters();
   updateStats();
   var content=document.getElementById("content");
