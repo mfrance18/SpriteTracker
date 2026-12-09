@@ -55,7 +55,6 @@
     .ls{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;cursor:pointer;background:rgba(255,255,255,.15)}
     .lv{font-size:12px;font-weight:800;text-align:center;margin-top:2px}
     .un{font-size:11px;color:rgba(255,255,255,.35);text-align:center;margin-top:5px}
-    .uv{position:absolute;bottom:4px;right:4px;font-size:12px;line-height:1;opacity:.75;z-index:2}
     #dust-section{padding:12px 12px 0}
     #dust-box{background:rgba(255,255,255,.04);border:1.5px solid rgba(var(--accent1-rgb),.3);box-shadow:0 0 12px rgba(var(--accent1-rgb),.3);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px}
     #dust-icon{font-size:20px;line-height:1}
@@ -228,6 +227,7 @@
   </div>
 </div>
 <div id="content"></div>
+<div id="unvaulted-section" style="display:none;padding:0 4px;"></div>
 <div id="ra"></div>
 <button id="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Back to Top</button>
 <div style="text-align:center;color:rgba(255,255,255,.35);font-size:11px;padding:4px 0 16px;">Last updated: December 8, 2026</div>
@@ -412,13 +412,13 @@ function buildAllSprites(){
   for(var _i=0;_i<SPRITES_BASE.length;_i++){
   var _s=SPRITES_BASE[_i];
   if(_s.noVariants){
-    ALL_SPRITES.push({uid:_s.id+"_only",spriteId:_s.id,variantKey:"base",variantLabel:null,variantIcon:null,variantColor:null,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,noVariants:true,drop:_s.drop,unvaulted:_s.unvaulted||false});
+    ALL_SPRITES.push({uid:_s.id+"_only",spriteId:_s.id,variantKey:"base",variantLabel:null,variantIcon:null,variantColor:null,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,noVariants:true,drop:_s.drop});
   } else {
     for(var _j=0;_j<VARIANTS.length;_j++){
       var _v=VARIANTS[_j];
       if(_v.holofoilOnly&&_v.holofoilOnly.indexOf(_s.id)===-1)continue;
       var _drop=_v.drop&&_v.drop[_s.id]!=null?_v.drop[_s.id]:"0.0%";
-      ALL_SPRITES.push({uid:_s.id+"_"+_v.key,spriteId:_s.id,variantKey:_v.key,variantLabel:_v.label,variantIcon:_v.icon,variantColor:_v.color,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,drop:_drop,bonus:_v.bonus,unvaulted:_s.unvaulted||false});
+      ALL_SPRITES.push({uid:_s.id+"_"+_v.key,spriteId:_s.id,variantKey:_v.key,variantLabel:_v.label,variantIcon:_v.icon,variantColor:_v.color,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,drop:_drop,bonus:_v.bonus});
     }
   }
   }
@@ -759,19 +759,10 @@ var SPRITES_BASE_INF1=[
   { id: "cammo", name: "Cammo Sprite", rarity: "Legendary", color: "#FFD700", ability: "Gain ammo with each Level Up! At max level, each elimination grants ammo!", drop: "0.0%" },
   { id: "dirk", name: "Dirk Sprite", rarity: "Legendary", color: "#FFD700", ability: "Remaining crouched for a few seconds grants cloak for a duration. Duration increases with each Level Up!", drop: "0.0%" },
   { id: "fin", name: "Fin Sprite", rarity: "Mythic", color: "#FF7043", ability: "While you're an Infinite and at max level, you can equip 2 Infinite rarity items. Eliminating other Infinites levels this sprite up to max.", drop: "0.0%" },
-  { id: "water", name: "Water Sprite", rarity: "Rare", color: "#4FC3F7", ability: "Replenish shield while in water for you and your nearby Squad!", drop: "0.0%", unvaulted: true },
-  { id: "ghost", name: "Ghost Sprite", rarity: "Epic", color: "#B0BEC5", ability: "Grants cloak for a duration upon reloading.", drop: "0.0%", unvaulted: true },
-  { id: "peely", name: "Peely Sprite", rarity: "Rare", color: "#81D4FA", ability: "Emits a ping for players with rare sprites nearby, but marks you on the map.", drop: "0.0%", unvaulted: true },
 ];
 var VARIANTS_INF1=[
   { key: "base", label: "Base", icon: "○", color: "#4FC3F7", bonus: "", drop: {} },
-  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.", holofoilOnly: ["nox","specks","stitchup","fixem","burdie","durrry","maddival","cammo","dirk","fin"], drop: {} },
-  { key: "gold", label: "Gold", icon: "★", color: "#FFD700", bonus: "+XP per elimination.", holofoilOnly: ["water","ghost","peely"], drop: {} },
-  { key: "gummy", label: "Gummy", icon: "✿", color: "#F48FB1", bonus: "Gain 10% more Sprite Dust upon Extraction.", holofoilOnly: ["water","ghost","peely"], drop: {} },
-  { key: "galaxy", label: "Galaxy", icon: "✦", color: "#CE93D8", bonus: "Gain 20% more Ammo whenever picked up in the world.", holofoilOnly: ["water","ghost","peely"], drop: {} },
-  { key: "holofoil", label: "Holofoil", icon: "◈", color: "#00E5FF", bonus: "5% chance for your squad to find rare Sprite Variants from looting chests.", holofoilOnly: ["water","ghost","peely"], drop: {} },
-  { key: "quack", label: "Quack", icon: "≋", color: "#FF8F00", bonus: "Shares 50% of the XP they earn with every other Sprite in your inventory.", holofoilOnly: ["water"], drop: {} },
-  { key: "gem", label: "Gem", icon: "◆", color: "#E040FB", bonus: "Reduces fall damage by 30%.", holofoilOnly: ["water"], drop: {} },
+  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.", drop: {} },
 ];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
@@ -1446,13 +1437,6 @@ function makeCard(s,rc){
   unownedNote.textContent="🤍 Not collected yet";
   unownedNote.style.display=isChecked(s.uid)?"none":"block";
   card.appendChild(unownedNote);
-  if(s.unvaulted){
-    var uv=document.createElement("span");
-    uv.className="uv";
-    uv.title="Unvaulted from Ch.7 S3";
-    uv.textContent="🔓";
-    card.appendChild(uv);
-  }
   card.onclick=function(){
     var justChecked=!isChecked(s.uid);
     toggleCheck(s.uid);
@@ -1478,6 +1462,122 @@ function makeCard(s,rc){
     if(lvLabel)lvLabel.textContent=(levels[s.uid]||0)>0?"Level "+(levels[s.uid]||0):"";
   };
   return card;
+}
+function makeUnvaultedCard(s,sourceSeason){
+  var checked=getSeasonChecked(sourceSeason);
+  var srcLevels=getSeasonLevels(sourceSeason);
+  var isChk=!!checked[s.uid];
+  var card=document.createElement("div");
+  card.className="vc";
+  card.style.borderColor=isChk?"var(--accent1)":"rgba(255,255,255,.2)";
+  card.style.boxShadow=isChk?"0 0 14px rgba(var(--accent1-rgb),.45)":"none";
+  var ck=document.createElement("span");
+  ck.className="ck";
+  ck.textContent="✓";
+  ck.style.display=isChk?"flex":"none";
+  card.appendChild(ck);
+  var crown=document.createElement("span");
+  crown.style.cssText="position:absolute;top:3px;left:5px;font-size:11px;line-height:1;display:"+(srcLevels[s.uid]===5?"block":"none")+";z-index:2;";
+  crown.textContent="👑";
+  card.appendChild(crown);
+  var imgSrc=SPRITE_IMGS[s.uid];
+  if(imgSrc){var img=document.createElement("img");img.referrerPolicy="no-referrer";img.src=imgSrc;img.alt=s.name||"";card.appendChild(img);}
+  var lbl=document.createElement("div");
+  lbl.className="vl";
+  lbl.style.color=s.variantKey==="base"?"var(--accent1)":(s.variantColor||"var(--accent1)");
+  lbl.textContent=(s.variantIcon||"○")+" "+(s.variantLabel||"Base");
+  card.appendChild(lbl);
+  if(s.drop){
+    var dropEl=document.createElement("div");
+    dropEl.style.cssText="font-size:10px;color:rgba(255,255,255,.45);line-height:1;margin-top:1px;";
+    dropEl.textContent=s.drop;
+    card.appendChild(dropEl);
+  }
+  var wrap=document.createElement("div");
+  wrap.className="lr";
+  wrap.onclick=function(e){e.stopPropagation();};
+  var slider=document.createElement("input");
+  slider.type="range";
+  slider.min="1";
+  slider.max="5";
+  slider.value=srcLevels[s.uid]||1;
+  slider.className="ls";
+  slider.style.background=buildSliderBg(slider.value,"var(--accent1)");
+  slider.style.setProperty("--thumb-color","var(--accent1)");
+  var lv=document.createElement("div");
+  lv.className="lv";
+  lv.style.color="var(--accent1)";
+  lv.textContent="Level "+(srcLevels[s.uid]||1);
+  slider.oninput=function(e){
+    e.stopPropagation();
+    var newVal=parseInt(this.value);
+    var curLevels=getSeasonLevels(sourceSeason);
+    var changed=newVal!==curLevels[s.uid];
+    setCrossSeasonLevel(sourceSeason,s.uid,newVal);
+    this.style.background=buildSliderBg(this.value,"var(--accent1)");
+    lv.textContent="Level "+this.value;
+    if(changed){
+      lv.classList.remove("level-pop");
+      void lv.offsetWidth;
+      lv.classList.add("level-pop");
+    }
+    crown.style.display=(newVal===5?"block":"none");
+    checkAchievements();
+  };
+  wrap.appendChild(slider);
+  wrap.appendChild(lv);
+  wrap.style.display=isChk?"flex":"none";
+  card.appendChild(wrap);
+  var unownedNote=document.createElement("div");
+  unownedNote.className="un";
+  unownedNote.textContent="🤍 Not collected yet";
+  unownedNote.style.display=isChk?"none":"block";
+  card.appendChild(unownedNote);
+  card.onclick=function(){
+    var wasChecked=!!getSeasonChecked(sourceSeason)[s.uid];
+    var nowChecked=toggleCrossSeasonCheck(sourceSeason,s.uid);
+    if(nowChecked&&!wasChecked){
+      if(navigator.vibrate)navigator.vibrate(15);
+      card.classList.add("pulse");
+      setTimeout(function(){card.classList.remove("pulse");},150);
+      var _r=card.getBoundingClientRect();
+      spawnConfetti(_r.left+_r.width/2,_r.top+_r.height/2);
+    }
+    var newLevels=getSeasonLevels(sourceSeason);
+    if(nowChecked&&!newLevels[s.uid]){setCrossSeasonLevel(sourceSeason,s.uid,1);newLevels=getSeasonLevels(sourceSeason);}
+    checkAchievements();
+    wrap.style.display=nowChecked?"flex":"none";
+    unownedNote.style.display=nowChecked?"none":"block";
+    crown.style.display=(nowChecked&&newLevels[s.uid]===5)?"block":"none";
+    card.style.borderColor=nowChecked?"var(--accent1)":"rgba(255,255,255,.2)";
+    card.style.boxShadow=nowChecked?"0 0 14px rgba(var(--accent1-rgb),.45)":"none";
+    ck.style.display=nowChecked?"flex":"none";
+    var sliders=wrap.querySelectorAll(".ls");
+    if(sliders.length)sliders[0].value=newLevels[s.uid]||0;
+    var lvLabel=wrap.querySelector(".lv");
+    if(lvLabel)lvLabel.textContent=(newLevels[s.uid]||0)>0?"Level "+(newLevels[s.uid]||0):"";
+  };
+  return card;
+}
+function renderUnvaultedSection(){
+  var container=document.getElementById("unvaulted-section");
+  if(!container)return;
+  container.innerHTML="";
+  var cfg=UNVAULTED_BY_SEASON[activeSeason];
+  if(!cfg){container.style.display="none";return;}
+  container.style.display="block";
+  var header=document.createElement("div");
+  header.style.cssText="display:flex;align-items:center;gap:10px;margin:18px 4px 12px;";
+  header.innerHTML="<span style='font-size:13px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.55);white-space:nowrap;'>🔓 UNVAULTED</span><div style='flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.3),transparent);'></div>";
+  container.appendChild(header);
+  var src=SEASON_SPRITE_SRC[cfg.sourceSeason];
+  var list=buildSpriteListFull(src.base,src.variants,cfg.spriteIds);
+  var grid=document.createElement("div");
+  grid.className="vg";
+  for(var i=0;i<list.length;i++){
+    grid.appendChild(makeUnvaultedCard(list[i],cfg.sourceSeason));
+  }
+  container.appendChild(grid);
 }
 function render(){
   buildFilters();
@@ -1557,6 +1657,7 @@ function render(){
     }
     content.appendChild(sec);
   }
+  renderUnvaultedSection();
 }
 var SPRITE_IMGS_S3=SPRITE_IMGS,SPRITES_BASE_S3=SPRITES_BASE,VARIANTS_S3=VARIANTS;
 
@@ -1567,6 +1668,30 @@ var SEASON_SPRITE_SRC={
   ch7ms:{base:SPRITES_BASE_MS,variants:VARIANTS_MS},
   infs1:{base:SPRITES_BASE_INF1,variants:VARIANTS_INF1}
 };
+// Sprites unvaulted from a previous season into the key season's roster, shown in their
+// own separate section rather than counting toward that season's collection/filters.
+// Update this as rotations happen each season.
+var UNVAULTED_BY_SEASON={
+  infs1:{sourceSeason:"ch7s3",spriteIds:["water","ghost","peely"]}
+};
+function buildSpriteListFull(base,variants,filterIds){
+  var list=[];
+  for(var _i=0;_i<base.length;_i++){
+    var _s=base[_i];
+    if(filterIds&&filterIds.indexOf(_s.id)===-1)continue;
+    if(_s.noVariants){
+      list.push({uid:_s.id+"_only",spriteId:_s.id,variantKey:"base",variantLabel:null,variantIcon:null,variantColor:null,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,noVariants:true,drop:_s.drop});
+    } else {
+      for(var _j=0;_j<variants.length;_j++){
+        var _v=variants[_j];
+        if(_v.holofoilOnly&&_v.holofoilOnly.indexOf(_s.id)===-1)continue;
+        var _drop=_v.drop&&_v.drop[_s.id]!=null?_v.drop[_s.id]:"0.0%";
+        list.push({uid:_s.id+"_"+_v.key,spriteId:_s.id,variantKey:_v.key,variantLabel:_v.label,variantIcon:_v.icon,variantColor:_v.color,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,drop:_drop,bonus:_v.bonus});
+      }
+    }
+  }
+  return list;
+}
 function buildSpriteIdsForSeason(base,variants){
   var list=[];
   for(var _i=0;_i<base.length;_i++){
@@ -1592,6 +1717,34 @@ function getSeasonChecked(season){
 function getSeasonLevels(season){
   if(season===activeSeason)return levels;
   return sg("fortnite-sprite-checklist-v4-"+season+"-levels",{});
+}
+function toggleCrossSeasonCheck(season,uid){
+  if(season===activeSeason){toggleCheck(uid);return isChecked(uid);}
+  var localKey="fortnite-sprite-checklist-v4-"+season;
+  var arr=sg(localKey,[]);if(!Array.isArray(arr))arr=[];
+  var idx=arr.indexOf(uid);
+  var nowChecked;
+  if(idx===-1){arr.push(uid);nowChecked=true;} else {arr.splice(idx,1);nowChecked=false;}
+  ss(localKey,arr);
+  var ck=seasonCloudKeys(season);
+  cloudSet(ck.checked,JSON.stringify(arr));
+  if(!nowChecked){
+    var lvKey=localKey+"-levels";
+    var lv=sg(lvKey,{});if(!lv||typeof lv!=="object"||Array.isArray(lv))lv={};
+    delete lv[uid];
+    ss(lvKey,lv);
+    cloudSet(ck.levels,JSON.stringify(lv));
+  }
+  return nowChecked;
+}
+function setCrossSeasonLevel(season,uid,level){
+  if(season===activeSeason){levels[uid]=level;save();return;}
+  var lvKey="fortnite-sprite-checklist-v4-"+season+"-levels";
+  var lv=sg(lvKey,{});if(!lv||typeof lv!=="object"||Array.isArray(lv))lv={};
+  if(level>0)lv[uid]=level;else delete lv[uid];
+  ss(lvKey,lv);
+  var ck=seasonCloudKeys(season);
+  cloudSet(ck.levels,JSON.stringify(lv));
 }
 function computeGlobalStats(){
   var s={totalFound:0,totalPossible:0,totalMastered:0,
