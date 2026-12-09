@@ -55,6 +55,7 @@
     .ls{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;cursor:pointer;background:rgba(255,255,255,.15)}
     .lv{font-size:12px;font-weight:800;text-align:center;margin-top:2px}
     .un{font-size:11px;color:rgba(255,255,255,.35);text-align:center;margin-top:5px}
+    .uv{position:absolute;bottom:4px;right:4px;font-size:12px;line-height:1;opacity:.75;z-index:2}
     #dust-section{padding:12px 12px 0}
     #dust-box{background:rgba(255,255,255,.04);border:1.5px solid rgba(var(--accent1-rgb),.3);box-shadow:0 0 12px rgba(var(--accent1-rgb),.3);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px}
     #dust-icon{font-size:20px;line-height:1}
@@ -411,13 +412,13 @@ function buildAllSprites(){
   for(var _i=0;_i<SPRITES_BASE.length;_i++){
   var _s=SPRITES_BASE[_i];
   if(_s.noVariants){
-    ALL_SPRITES.push({uid:_s.id+"_only",spriteId:_s.id,variantKey:"base",variantLabel:null,variantIcon:null,variantColor:null,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,noVariants:true,drop:_s.drop});
+    ALL_SPRITES.push({uid:_s.id+"_only",spriteId:_s.id,variantKey:"base",variantLabel:null,variantIcon:null,variantColor:null,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,noVariants:true,drop:_s.drop,unvaulted:_s.unvaulted||false});
   } else {
     for(var _j=0;_j<VARIANTS.length;_j++){
       var _v=VARIANTS[_j];
       if(_v.holofoilOnly&&_v.holofoilOnly.indexOf(_s.id)===-1)continue;
       var _drop=_v.drop&&_v.drop[_s.id]!=null?_v.drop[_s.id]:"0.0%";
-      ALL_SPRITES.push({uid:_s.id+"_"+_v.key,spriteId:_s.id,variantKey:_v.key,variantLabel:_v.label,variantIcon:_v.icon,variantColor:_v.color,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,drop:_drop,bonus:_v.bonus});
+      ALL_SPRITES.push({uid:_s.id+"_"+_v.key,spriteId:_s.id,variantKey:_v.key,variantLabel:_v.label,variantIcon:_v.icon,variantColor:_v.color,id:_s.id,name:_s.name,rarity:_s.rarity,color:_s.color,ability:_s.ability,drop:_drop,bonus:_v.bonus,unvaulted:_s.unvaulted||false});
     }
   }
   }
@@ -742,6 +743,9 @@ var SPRITE_IMGS_INF1={
   cammo_base: GH_INF1+"cammo_base.webp", cammo_infinite: GH_INF1+"cammo_infinite.webp",
   dirk_base: GH_INF1+"dirk_base.webp", dirk_infinite: GH_INF1+"dirk_infinite.webp",
   fin_base: GH_INF1+"fin_base.webp", fin_infinite: GH_INF1+"fin_infinite.webp",
+  water_base: GH_INF1+"water_base.webp", water_gold: GH_INF1+"water_gold.webp", water_gummy: GH_INF1+"water_gummy.webp", water_galaxy: GH_INF1+"water_galaxy.webp", water_holofoil: GH_INF1+"IMG_4425.webp", water_quack: GH_INF1+"water_quack.webp", water_gem: GH_INF1+"water_gem.webp",
+  ghost_base: GH_INF1+"ghost_base.webp", ghost_gold: GH_INF1+"ghost_gold.webp", ghost_gummy: GH_INF1+"ghost_gummy.webp", ghost_galaxy: GH_INF1+"ghost_galaxy.webp", ghost_holofoil: GH_INF1+"IMG_4427.webp",
+  peely_base: GH_INF1+"peely_base.webp", peely_gold: GH_INF1+"peely_gold.webp", peely_gummy: GH_INF1+"peely_gummy.webp", peely_galaxy: GH_INF1+"peely_galaxy.webp", peely_holofoil: GH_INF1+"peely_holofoil.webp",
 };
 var SPRITES_BASE_INF1=[
   { id: "nox", name: "Nox Sprite", rarity: "Legendary", color: "#FFD700", ability: "All cooldown and recharge times are reduced! Reduction increases with each Level Up!", drop: "0.0%" },
@@ -755,10 +759,19 @@ var SPRITES_BASE_INF1=[
   { id: "cammo", name: "Cammo Sprite", rarity: "Legendary", color: "#FFD700", ability: "Gain ammo with each Level Up! At max level, each elimination grants ammo!", drop: "0.0%" },
   { id: "dirk", name: "Dirk Sprite", rarity: "Legendary", color: "#FFD700", ability: "Remaining crouched for a few seconds grants cloak for a duration. Duration increases with each Level Up!", drop: "0.0%" },
   { id: "fin", name: "Fin Sprite", rarity: "Mythic", color: "#FF7043", ability: "While you're an Infinite and at max level, you can equip 2 Infinite rarity items. Eliminating other Infinites levels this sprite up to max.", drop: "0.0%" },
+  { id: "water", name: "Water Sprite", rarity: "Rare", color: "#4FC3F7", ability: "Replenish shield while in water for you and your nearby Squad!", drop: "0.0%", unvaulted: true },
+  { id: "ghost", name: "Ghost Sprite", rarity: "Epic", color: "#B0BEC5", ability: "Grants cloak for a duration upon reloading.", drop: "0.0%", unvaulted: true },
+  { id: "peely", name: "Peely Sprite", rarity: "Rare", color: "#81D4FA", ability: "Emits a ping for players with rare sprites nearby, but marks you on the map.", drop: "0.0%", unvaulted: true },
 ];
 var VARIANTS_INF1=[
   { key: "base", label: "Base", icon: "○", color: "#4FC3F7", bonus: "", drop: {} },
-  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.", drop: {} },
+  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.", holofoilOnly: ["nox","specks","stitchup","fixem","burdie","durrry","maddival","cammo","dirk","fin"], drop: {} },
+  { key: "gold", label: "Gold", icon: "★", color: "#FFD700", bonus: "+XP per elimination.", holofoilOnly: ["water","ghost","peely"], drop: {} },
+  { key: "gummy", label: "Gummy", icon: "✿", color: "#F48FB1", bonus: "Gain 10% more Sprite Dust upon Extraction.", holofoilOnly: ["water","ghost","peely"], drop: {} },
+  { key: "galaxy", label: "Galaxy", icon: "✦", color: "#CE93D8", bonus: "Gain 20% more Ammo whenever picked up in the world.", holofoilOnly: ["water","ghost","peely"], drop: {} },
+  { key: "holofoil", label: "Holofoil", icon: "◈", color: "#00E5FF", bonus: "5% chance for your squad to find rare Sprite Variants from looting chests.", holofoilOnly: ["water","ghost","peely"], drop: {} },
+  { key: "quack", label: "Quack", icon: "≋", color: "#FF8F00", bonus: "Shares 50% of the XP they earn with every other Sprite in your inventory.", holofoilOnly: ["water"], drop: {} },
+  { key: "gem", label: "Gem", icon: "◆", color: "#E040FB", bonus: "Reduces fall damage by 30%.", holofoilOnly: ["water"], drop: {} },
 ];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
@@ -1433,6 +1446,13 @@ function makeCard(s,rc){
   unownedNote.textContent="🤍 Not collected yet";
   unownedNote.style.display=isChecked(s.uid)?"none":"block";
   card.appendChild(unownedNote);
+  if(s.unvaulted){
+    var uv=document.createElement("span");
+    uv.className="uv";
+    uv.title="Unvaulted from Ch.7 S3";
+    uv.textContent="🔓";
+    card.appendChild(uv);
+  }
   card.onclick=function(){
     var justChecked=!isChecked(s.uid);
     toggleCheck(s.uid);
