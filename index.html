@@ -230,6 +230,7 @@
 </div>
 <div id="content"></div>
 <div id="unvaulted-section" style="display:none;padding:0 4px;"></div>
+<div id="cross-season-section" style="display:none;padding:0 4px;"></div>
 <div id="ra"></div>
 <button id="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Back to Top</button>
 <div style="text-align:center;color:rgba(255,255,255,.35);font-size:11px;padding:4px 0 16px;">Last updated: December 8, 2026</div>
@@ -1657,6 +1658,75 @@ function renderUnvaultedSection(){
   }
   container.appendChild(grid);
 }
+function renderCrossSeasonMatches(){
+  var container=document.getElementById("cross-season-section");
+  if(!container)return;
+  container.innerHTML="";
+  if(!searchQuery){container.style.display="none";return;}
+  var words=searchQuery.toLowerCase().split(/\s+/).filter(function(w){return w.length>0;});
+  var any=false;
+  for(var key in SEASONS){
+    if(key===activeSeason)continue;
+    var s=SEASONS[key];
+    var list=buildSpriteListFull(s.base,s.variants);
+    var matched=[];
+    for(var li=0;li<list.length;li++){
+      var e=list[li];
+      var str=(e.name+" "+(e.variantLabel||"")+" "+(e.rarity||"")).toLowerCase();
+      var allMatch=true;
+      for(var wi=0;wi<words.length;wi++){if(str.indexOf(words[wi])===-1){allMatch=false;break;}}
+      if(allMatch)matched.push(e);
+    }
+    if(matched.length===0)continue;
+    any=true;
+    var checked=getSeasonChecked(key);
+    var matchedFound=0;
+    for(var mi=0;mi<matched.length;mi++){if(checked[matched[mi].uid])matchedFound++;}
+    var hdr=document.createElement("div");
+    hdr.className="rh";
+    hdr.style.background="linear-gradient(135deg,var(--accent1),var(--accent2))";
+    hdr.style.boxShadow="0 2px 10px rgba(var(--accent1-rgb),.55)";
+    var icon=document.createElement("span");
+    icon.textContent="🔍";
+    icon.style.fontSize="11px";
+    var lbl=document.createElement("span");
+    lbl.className="rl";
+    lbl.textContent=s.label;
+    var cnt=document.createElement("span");
+    cnt.className="rcnt";
+    cnt.textContent=matchedFound+"/"+matched.length;
+    hdr.appendChild(icon);hdr.appendChild(lbl);hdr.appendChild(cnt);
+    var rowWrap=document.createElement("div");
+    rowWrap.style.cssText="display:flex;align-items:center;gap:10px;margin:18px 4px 12px;";
+    hdr.style.marginBottom="0";
+    var hdrLine=document.createElement("div");
+    hdrLine.style.cssText="flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent1),rgba(var(--accent1-rgb),0));";
+    rowWrap.appendChild(hdr);rowWrap.appendChild(hdrLine);
+    container.appendChild(rowWrap);
+    var seenIds=[],groups={};
+    for(var gi=0;gi<matched.length;gi++){
+      var sid=matched[gi].spriteId;
+      if(!groups[sid]){groups[sid]=[];seenIds.push(sid);}
+      groups[sid].push(matched[gi]);
+    }
+    for(var si=0;si<seenIds.length;si++){
+      var group=groups[seenIds[si]];
+      var ss2=document.createElement("div");
+      ss2.className="ss";
+      var sn=document.createElement("div");
+      sn.className="sn";
+      sn.style.color="var(--accent1)";
+      sn.textContent=group[0].name;
+      ss2.appendChild(sn);
+      var grid=document.createElement("div");
+      grid.className="vg";
+      for(var ei=0;ei<group.length;ei++){grid.appendChild(makeUnvaultedCard(group[ei],key));}
+      ss2.appendChild(grid);
+      container.appendChild(ss2);
+    }
+  }
+  container.style.display=any?"block":"none";
+}
 function render(){
   if(rarityFilter==="Unvaulted"&&!UNVAULTED_BY_SEASON[activeSeason])rarityFilter="All";
   buildFilters();
@@ -1737,6 +1807,7 @@ function render(){
     content.appendChild(sec);
   }
   renderUnvaultedSection();
+  renderCrossSeasonMatches();
 }
 // ---- Achievements: season-agnostic progress helpers ----
 // (season -> sprite data lookups now live on SEASONS itself, see its declaration above)
