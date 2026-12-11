@@ -764,9 +764,6 @@ var SPRITE_IMGS_INF1={
   cammo_base: GH_INF1+"cammo_base.webp", cammo_infinite: GH_INF1+"cammo_infinite.webp",
   dirk_base: GH_INF1+"dirk_base.webp", dirk_infinite: GH_INF1+"dirk_infinite.webp",
   fin_base: GH_INF1+"fin_base.webp", fin_infinite: GH_INF1+"fin_infinite.webp",
-  water_base: GH_INF1+"water_base.webp", water_gold: GH_INF1+"water_gold.webp", water_gummy: GH_INF1+"water_gummy.webp", water_galaxy: GH_INF1+"water_galaxy.webp", water_holofoil: GH_INF1+"IMG_4425.webp", water_quack: GH_INF1+"water_quack.webp", water_gem: GH_INF1+"water_gem.webp",
-  ghost_base: GH_INF1+"ghost_base.webp", ghost_gold: GH_INF1+"ghost_gold.webp", ghost_gummy: GH_INF1+"ghost_gummy.webp", ghost_galaxy: GH_INF1+"ghost_galaxy.webp", ghost_holofoil: GH_INF1+"IMG_4427.webp",
-  peely_base: GH_INF1+"peely_base.webp", peely_gold: GH_INF1+"peely_gold.webp", peely_gummy: GH_INF1+"peely_gummy.webp", peely_galaxy: GH_INF1+"peely_galaxy.webp", peely_holofoil: GH_INF1+"peely_holofoil.webp",
 };
 var SPRITES_BASE_INF1=[
   { id: "nox", name: "Nox Sprite", rarity: "Legendary", color: "#FFD700", ability: "All cooldown and recharge times are reduced! Reduction increases with each Level Up!", drop: "0.0%" },
@@ -1637,7 +1634,7 @@ function makeUnvaultedCard(s,sourceSeason){
   crown.style.cssText="position:absolute;top:3px;left:5px;font-size:11px;line-height:1;display:"+(srcLevels[s.uid]===5?"block":"none")+";z-index:2;";
   crown.textContent="👑";
   card.appendChild(crown);
-  var imgSrc=SPRITE_IMGS[s.uid];
+  var imgSrc=SEASONS[sourceSeason].imgs[s.uid];
   if(imgSrc){var img=document.createElement("img");img.referrerPolicy="no-referrer";img.src=imgSrc;img.alt=s.name||"";card.appendChild(img);}
   var lbl=document.createElement("div");
   lbl.className="vl";
