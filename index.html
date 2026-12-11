@@ -779,11 +779,14 @@ var VARIANTS_INF1=[
 ];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
+// Single source of truth for every season: label (UI display) plus the sprite data that
+// belongs to it. Adding a new season/rotation is just one more entry here, once its
+// SPRITES_BASE_*/VARIANTS_*/SPRITE_IMGS_* data blocks exist above.
 var SEASONS={
-  "ch7s3":{label:"Ch.7 S3"},
-  "ch7s4":{label:"Ch.7 S4"},
-  "ch7ms":{label:"Ch.7 Miniseason"},
-  "infs1":{label:"Infinity: Season 1"}
+  "ch7s3":{label:"Ch.7 S3",base:SPRITES_BASE,variants:VARIANTS,imgs:SPRITE_IMGS},
+  "ch7s4":{label:"Ch.7 S4",base:SPRITES_BASE_S4,variants:VARIANTS_S4,imgs:SPRITE_IMGS_S4},
+  "ch7ms":{label:"Ch.7 Miniseason",base:SPRITES_BASE_MS,variants:VARIANTS_MS,imgs:SPRITE_IMGS_MS},
+  "infs1":{label:"Infinity: Season 1",base:SPRITES_BASE_INF1,variants:VARIANTS_INF1,imgs:SPRITE_IMGS_INF1}
 };
 var SK="fortnite-sprite-checklist-v4-"+activeSeason;
 // Migrate old save data to new season-aware key
@@ -1602,7 +1605,7 @@ function renderUnvaultedSection(){
   container.innerHTML="";
   var cfg=UNVAULTED_BY_SEASON[activeSeason];
   if(!cfg){container.style.display="none";return;}
-  var src=SEASON_SPRITE_SRC[cfg.sourceSeason];
+  var src=SEASONS[cfg.sourceSeason];
   var fullList=buildSpriteListFull(src.base,src.variants,cfg.spriteIds);
   var list=fullList;
   if(showUnchecked||showNotMax||showOwned||showMastered){
@@ -1733,15 +1736,8 @@ function render(){
   }
   renderUnvaultedSection();
 }
-var SPRITE_IMGS_S3=SPRITE_IMGS,SPRITES_BASE_S3=SPRITES_BASE,VARIANTS_S3=VARIANTS;
-
 // ---- Achievements: season-agnostic progress helpers ----
-var SEASON_SPRITE_SRC={
-  ch7s3:{base:SPRITES_BASE_S3,variants:VARIANTS_S3},
-  ch7s4:{base:SPRITES_BASE_S4,variants:VARIANTS_S4},
-  ch7ms:{base:SPRITES_BASE_MS,variants:VARIANTS_MS},
-  infs1:{base:SPRITES_BASE_INF1,variants:VARIANTS_INF1}
-};
+// (season -> sprite data lookups now live on SEASONS itself, see its declaration above)
 // Sprites unvaulted from a previous season into the key season's roster, shown in their
 // own separate section rather than counting toward that season's collection/filters.
 // Update this as rotations happen each season.
@@ -1803,8 +1799,8 @@ function computeGlobalStats(){
   var s={totalFound:0,totalPossible:0,totalMastered:0,
     rarityFound:{},rarityTotal:{},anySeasonFullyFound:false,anySeasonFullyMastered:false,
     completeVariantSets:0,maxDust:parseInt(localStorage.getItem(DUST_KEY),10)||0,perSeason:[]};
-  for(var season in SEASON_SPRITE_SRC){
-    var src=SEASON_SPRITE_SRC[season];
+  for(var season in SEASONS){
+    var src=SEASONS[season];
     var list=buildSpriteIdsForSeason(src.base,src.variants);
     var checked=getSeasonChecked(season), lv=getSeasonLevels(season);
     var found=0, mastered=0, groups={};
@@ -1850,23 +1846,10 @@ var ACHIEVEMENTS=[
 ];
 
 function loadSeasonData(){
-  if(activeSeason==="ch7s4"){
-    SPRITE_IMGS=SPRITE_IMGS_S4;
-    SPRITES_BASE=SPRITES_BASE_S4;
-    VARIANTS=VARIANTS_S4;
-  } else if(activeSeason==="ch7ms"){
-    SPRITE_IMGS=SPRITE_IMGS_MS;
-    SPRITES_BASE=SPRITES_BASE_MS;
-    VARIANTS=VARIANTS_MS;
-  } else if(activeSeason==="infs1"){
-    SPRITE_IMGS=SPRITE_IMGS_INF1;
-    SPRITES_BASE=SPRITES_BASE_INF1;
-    VARIANTS=VARIANTS_INF1;
-  } else {
-    SPRITE_IMGS=SPRITE_IMGS_S3;
-    SPRITES_BASE=SPRITES_BASE_S3;
-    VARIANTS=VARIANTS_S3;
-  }
+  var s=SEASONS[activeSeason]||SEASONS["ch7s3"];
+  SPRITE_IMGS=s.imgs;
+  SPRITES_BASE=s.base;
+  VARIANTS=s.variants;
 }
 function toggleSeasonDropdown(){
   var dd=document.getElementById("season-dropdown");
