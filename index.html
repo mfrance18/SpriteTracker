@@ -23,6 +23,7 @@
     body{background:var(--bg1);min-height:100vh;font-family:"Baloo 2",-apple-system,system-ui,sans-serif;color:#fff;padding-bottom:60px}
     #bg-layer{position:fixed;inset:0;background-image:linear-gradient(rgba(var(--headerbg-rgb),var(--header-alpha)),rgba(var(--headerbg-rgb),var(--header-alpha))),var(--bg-image),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);background-size:cover,cover,cover;background-position:center top,center top,center top;background-repeat:no-repeat,no-repeat,no-repeat}
     #app{max-width:540px;margin:0 auto;position:relative;display:none}
+    #offline-banner{display:none;text-align:center;font-size:11px;font-weight:700;color:var(--accent1);background:rgba(0,0,0,.5);border:1px solid rgba(var(--accent1-rgb),.3);border-radius:10px;padding:6px 10px;margin:0 4px 8px;}
     button{font-family:inherit}
     input{font-family:inherit}
     #hdr{background-color:rgb(var(--headerbg-rgb));background-image:linear-gradient(rgba(var(--headerbg-rgb),var(--header-alpha)),rgba(var(--headerbg-rgb),var(--header-alpha))),var(--bg-image);background-size:cover;background-position:center top;background-attachment:scroll,fixed;background-repeat:no-repeat;border:2px solid var(--accent1);box-shadow:0 0 16px rgba(var(--accent1-rgb),.5);border-radius:22px;padding:14px 16px 10px;position:sticky;top:0;z-index:20;max-width:540px;margin:0 auto}
@@ -162,6 +163,7 @@
   <div id="auth-toggle" onclick="toggleAuthMode()">Need an account? Sign up</div>
 </div>
 <div id="app">
+<div id="offline-banner">📡 Offline — changes are saved locally and will sync once you're back online</div>
 <div id="hdr">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
     <button id="theme-btn" onclick="openThemeOverlay()">🎨 Theme</button>
@@ -1996,7 +1998,24 @@ function boot(){
   var searchInput=document.getElementById("search-input");
   searchInput.value=searchQuery;
   searchInput.oninput=function(){searchQuery=this.value;render();document.getElementById("search-input").focus();};
+  updateOfflineBanner();
 }
+
+// ---- Offline / PWA support ----
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(err){
+      console.warn("Service worker registration failed:",err);
+    });
+  });
+}
+function updateOfflineBanner(){
+  var el=document.getElementById("offline-banner");
+  if(!el)return;
+  el.style.display=navigator.onLine?"none":"block";
+}
+window.addEventListener("online",updateOfflineBanner);
+window.addEventListener("offline",updateOfflineBanner);
 
 var authMode="login";
 function toggleAuthMode(){
