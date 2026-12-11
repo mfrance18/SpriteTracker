@@ -113,6 +113,11 @@
     .stat-row-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#fff;margin-bottom:4px}
     .stat-bar{background:rgba(255,255,255,.1);border-radius:10px;height:6px}
     .stat-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));transition:width .3s}
+    .stats-tab-btn{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;color:rgba(255,255,255,.6);font-size:12px;font-weight:700;padding:8px;cursor:pointer;}
+    .stats-tab-btn.active{background:linear-gradient(135deg,var(--accent1),var(--accent2));border-color:transparent;color:#fff;box-shadow:0 2px 8px rgba(var(--accent1-rgb),.4);}
+    .trend-delta{flex:1;text-align:center;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;}
+    .trend-delta-num{font-size:20px;font-weight:900;color:var(--accent1);}
+    .trend-delta-label{font-size:10px;color:rgba(255,255,255,.5);margin-top:2px;}
     #settings-overlay{display:none;position:fixed;inset:0;z-index:280;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
     #settings-overlay.active{display:flex;}
     #settings-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 20px rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:360px;width:88vw;padding:20px;}
@@ -994,7 +999,65 @@ function syncAchievementsFromCloud(){
       if(localArr.length)cloudSet(ACH_KEY,JSON.stringify(localArr));
     }
     checkAchievements(true);
+    recordHistorySnapshot();
   });
+}
+
+// ---- Trend: one daily snapshot of global found/mastered totals ----
+var HISTORY_KEY="sprite-checklist-progress-history";
+var HISTORY_MAX_DAYS=180;
+var progressHistory=sg(HISTORY_KEY,[]);
+if(!Array.isArray(progressHistory))progressHistory=[];
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function isoDateDaysAgo(n){var d=new Date();d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);}
+function saveHistory(){ss(HISTORY_KEY,progressHistory);cloudSet(HISTORY_KEY,JSON.stringify(progressHistory));}
+function recordHistorySnapshot(){
+  var stats=computeGlobalStats();
+  var today=todayISO();
+  var entry=null;
+  for(var i=0;i<progressHistory.length;i++){if(progressHistory[i].date===today){entry=progressHistory[i];break;}}
+  if(entry){
+    entry.found=stats.totalFound;
+    entry.mastered=stats.totalMastered;
+  } else {
+    progressHistory.push({date:today,found:stats.totalFound,mastered:stats.totalMastered});
+    progressHistory.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);});
+    if(progressHistory.length>HISTORY_MAX_DAYS)progressHistory=progressHistory.slice(progressHistory.length-HISTORY_MAX_DAYS);
+  }
+  saveHistory();
+  if(statsTab==="trend"&&document.getElementById("stats-overlay")&&document.getElementById("stats-overlay").classList.contains("active")){
+    renderStatsOverlay();
+  }
+}
+function mergeHistory(localArr,remoteArr){
+  var byDate={};
+  function ingest(arr){
+    for(var i=0;i<arr.length;i++){
+      var e=arr[i];
+      if(!e||!e.date)continue;
+      if(!byDate[e.date]||e.found>byDate[e.date].found)byDate[e.date]=e;
+    }
+  }
+  ingest(localArr);ingest(remoteArr);
+  var merged=Object.keys(byDate).map(function(d){return byDate[d];});
+  merged.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);});
+  if(merged.length>HISTORY_MAX_DAYS)merged=merged.slice(merged.length-HISTORY_MAX_DAYS);
+  return merged;
+}
+function syncHistoryFromCloud(){
+  cloudGet(HISTORY_KEY).then(function(remote){
+    var remoteArr=[];
+    if(remote!==null){
+      try{var parsed=JSON.parse(remote);if(Array.isArray(parsed))remoteArr=parsed;}catch(e){}
+    }
+    progressHistory=mergeHistory(progressHistory,remoteArr);
+    saveHistory();
+  });
+}
+function findHistoryEntryOnOrBefore(dateStr){
+  var found=null;
+  for(var i=0;i<progressHistory.length;i++){if(progressHistory[i].date<=dateStr)found=progressHistory[i];}
+  return found;
 }
 
 var THEMES=[
@@ -1135,11 +1198,21 @@ function renderAchievementsOverlay(){
 }
 function openAchievementsOverlay(){renderAchievementsOverlay();document.getElementById("achievements-overlay").classList.add("active");}
 function closeAchievementsOverlay(){document.getElementById("achievements-overlay").classList.remove("active");}
+var statsTab="breakdown";
+function switchStatsTab(tab){
+  statsTab=tab;
+  renderStatsOverlay();
+}
 function renderStatsOverlay(){
-  var stats=computeGlobalStats();
+  var tabBreakdown=document.getElementById("stats-tab-breakdown");
+  var tabTrend=document.getElementById("stats-tab-trend");
+  if(tabBreakdown)tabBreakdown.classList.toggle("active",statsTab==="breakdown");
+  if(tabTrend)tabTrend.classList.toggle("active",statsTab==="trend");
   var c=document.getElementById("stats-content");
   if(!c)return;
   c.innerHTML="";
+  if(statsTab==="trend"){renderTrendContent(c);return;}
+  var stats=computeGlobalStats();
   var seasonHeader=document.createElement("div");
   seasonHeader.style.cssText="font-size:12px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.5);margin:4px 0 8px;";
   seasonHeader.textContent="BY SEASON";
@@ -1163,6 +1236,50 @@ function renderStatsOverlay(){
     row.innerHTML="<div class='stat-row-label'><span style='color:"+RARITY[r].color+"'>"+RARITY[r].label+"</span><span>"+found+"/"+total+" ("+pct+"%)</span></div><div class='stat-bar'><div class='stat-bar-fill' style='width:"+pct+"%;background:"+RARITY[r].color+"'></div></div>";
     c.appendChild(row);
   });
+}
+function renderTrendContent(c){
+  var header=document.createElement("div");
+  header.style.cssText="font-size:12px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.5);margin:4px 0 8px;";
+  header.textContent="PROGRESS OVER TIME";
+  c.appendChild(header);
+  if(progressHistory.length<2){
+    var note=document.createElement("div");
+    note.style.cssText="font-size:12px;color:rgba(255,255,255,.5);text-align:center;padding:24px 10px;line-height:1.5;";
+    note.textContent="Keep checking in! Your trend builds up day by day starting today — there's nothing to look back on yet.";
+    c.appendChild(note);
+    return;
+  }
+  var latest=progressHistory[progressHistory.length-1];
+  var weekEntry=findHistoryEntryOnOrBefore(isoDateDaysAgo(7));
+  var monthEntry=findHistoryEntryOnOrBefore(isoDateDaysAgo(30));
+  var weekDelta=(weekEntry&&weekEntry.date!==latest.date)?latest.found-weekEntry.found:null;
+  var monthDelta=(monthEntry&&monthEntry.date!==latest.date)?latest.found-monthEntry.found:null;
+  var deltaRow=document.createElement("div");
+  deltaRow.style.cssText="display:flex;gap:10px;margin-bottom:18px;";
+  deltaRow.innerHTML=
+    "<div class='trend-delta'><div class='trend-delta-num'>"+(weekDelta===null?"—":(weekDelta>=0?"+":"")+weekDelta)+"</div><div class='trend-delta-label'>this week</div></div>"+
+    "<div class='trend-delta'><div class='trend-delta-num'>"+(monthDelta===null?"—":(monthDelta>=0?"+":"")+monthDelta)+"</div><div class='trend-delta-label'>this month</div></div>";
+  c.appendChild(deltaRow);
+  var recent=progressHistory.slice(-30);
+  var maxFound=0;
+  for(var i=0;i<recent.length;i++){if(recent[i].found>maxFound)maxFound=recent[i].found;}
+  var chart=document.createElement("div");
+  chart.style.cssText="display:flex;align-items:flex-end;gap:2px;height:110px;margin-bottom:6px;background:rgba(255,255,255,.03);border-radius:8px;padding:8px 6px 0;";
+  recent.forEach(function(e){
+    var barWrap=document.createElement("div");
+    barWrap.style.cssText="flex:1;height:100%;display:flex;align-items:flex-end;";
+    var bar=document.createElement("div");
+    var h=maxFound>0?Math.max(4,Math.round(e.found/maxFound*100)):4;
+    bar.style.cssText="width:100%;height:"+h+"%;background:linear-gradient(180deg,var(--accent1),var(--accent2));border-radius:2px 2px 0 0;";
+    bar.title=e.date+": "+e.found+" found"+(e.mastered?(", "+e.mastered+" mastered"):"");
+    barWrap.appendChild(bar);
+    chart.appendChild(barWrap);
+  });
+  c.appendChild(chart);
+  var axisRow=document.createElement("div");
+  axisRow.style.cssText="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.4);margin-bottom:4px;";
+  axisRow.innerHTML="<span>"+recent[0].date+"</span><span>"+recent[recent.length-1].date+"</span>";
+  c.appendChild(axisRow);
 }
 function openStatsOverlay(){renderStatsOverlay();document.getElementById("stats-overlay").classList.add("active");}
 function closeStatsOverlay(){document.getElementById("stats-overlay").classList.remove("active");}
@@ -2059,6 +2176,8 @@ function boot(){
   syncLobbyFromCloud();
   syncThemeFromCloud();
   syncAchievementsFromCloud();
+  syncHistoryFromCloud();
+  recordHistorySnapshot();
   updateAchievementsPill();
   try{render();}catch(e){
     var errDiv=document.createElement("div");
@@ -2157,6 +2276,10 @@ supabaseClient.auth.onAuthStateChange(function(event,session){
 <div id="stats-overlay" onclick="if(event.target===this)closeStatsOverlay()">
   <div id="stats-box">
     <div style="font-size:15px;font-weight:900;letter-spacing:1px;color:var(--accent1);margin-bottom:14px;">📊 COLLECTION STATS</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button class="stats-tab-btn active" id="stats-tab-breakdown" onclick="switchStatsTab('breakdown')">Breakdown</button>
+      <button class="stats-tab-btn" id="stats-tab-trend" onclick="switchStatsTab('trend')">Trend</button>
+    </div>
     <div id="stats-content"></div>
     <button class="settings-action" onclick="generateSummaryImage()">📸 Share Summary</button>
     <button id="stats-close" onclick="closeStatsOverlay()">Close</button>
