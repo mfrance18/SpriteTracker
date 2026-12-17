@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sprite Checklist">
@@ -86,7 +86,7 @@
     #filters-collapse{overflow:hidden;max-height:700px;transition:max-height .3s ease,opacity .25s ease;opacity:1;}
     #filters-collapse.collapsed{max-height:0;opacity:0;}
     #top-btn{display:block;margin:28px auto 60px;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 24px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
-    #lobby-btn{display:none;position:fixed;bottom:24px;right:16px;z-index:100;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 20px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
+    #lobby-btn{display:none;position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:16px;z-index:100;background:linear-gradient(135deg,var(--accent1),var(--accent2));border:none;border-radius:50px;color:#fff;font-size:14px;font-weight:800;padding:12px 20px;cursor:pointer;box-shadow:0 4px 20px rgba(var(--accent1-rgb),.5);letter-spacing:.5px;}
     #lobby-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.85);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 0;}
     #lobby-overlay.active{display:flex;}
     #lobby-box{background:var(--bg1);border:1.5px solid rgba(var(--accent1-rgb),.4);box-shadow:0 0 20px rgba(var(--accent1-rgb),.4);border-radius:20px;max-width:420px;width:88vw;padding:20px;}
