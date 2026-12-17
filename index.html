@@ -760,7 +760,7 @@ var VARIANTS_MS=[
 
 var GH_INF1=GH_S4;
 var SPRITE_IMGS_INF1={
-  nox_base: GH_INF1+"nox_base.webp", nox_infinite: GH_INF1+"nox_infinite.webp",
+  nox_base: GH_INF1+"nox_base.webp", nox_infinite: GH_INF1+"nox_infinite.webp", nox_frozen: GH_INF1+"nox_frozen.webp",
   noxoutoftime_only: GH_INF1+"nox_outoftime.webp",
   specks_base: GH_INF1+"specks_base.webp", specks_infinite: GH_INF1+"specks_infinite.webp",
   stitchup_base: GH_INF1+"stitchup_base.webp", stitchup_infinite: GH_INF1+"stitchup_infinite.webp",
@@ -804,6 +804,7 @@ var VARIANTS_INF1=[
     maddival:"0.0%", cammo:"0.0%", dirk:"0.0%", fin:"0.0%", pepp:"0.0%", chiri:"0.0%",
     snowbud:"0.0%", glitch:"0.0%"
   } },
+  { key: "frozen", label: "Frozen", icon: "❄", color: "#80DEEA", bonus: "Low chance of finding very rare loot in each chest opened.", holofoilOnly: ["nox"], drop: {nox:"0.0%"} },
 ];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
