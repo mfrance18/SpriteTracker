@@ -787,8 +787,16 @@ var SPRITES_BASE_INF1=[
   { id: "glitch", name: "Glitch Sprite", rarity: "Mythic", color: "#FF7043", ability: "Upgrades a random item in the player's inventory with each Level Up!", drop: "0.0%" },
 ];
 var VARIANTS_INF1=[
-  { key: "base", label: "Base", icon: "○", color: "#4FC3F7", bonus: "", drop: {} },
-  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.", drop: {} },
+  { key: "base", label: "Base", icon: "○", color: "#4FC3F7", bonus: "", drop: {
+    nox:"0.0%", specks:"8.75%", stitchup:"8.75%", fixem:"8.75%", burdie:"13.5%", durrry:"13.5%",
+    maddival:"13.5%", cammo:"3.33%", dirk:"3.33%", fin:"0.00001%", pepp:"8.75%", chiri:"13.5%",
+    snowbud:"3.33%", glitch:"1%"
+  } },
+  { key: "infinite", label: "Infinite", icon: "∞", color: "#4FC3F7", bonus: "While in Infinite POIs, passively gain Sprite Dust every few seconds.", drop: {
+    nox:"0.0%", specks:"0.0%", stitchup:"0.0%", fixem:"0.0%", burdie:"0.0%", durrry:"0.0%",
+    maddival:"0.0%", cammo:"0.0%", dirk:"0.0%", fin:"0.0%", pepp:"0.0%", chiri:"0.0%",
+    snowbud:"0.0%", glitch:"0.0%"
+  } },
 ];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
@@ -1588,7 +1596,7 @@ function makeCard(s,rc){
   lbl.style.color=s.variantKey==="base"?"var(--accent1)":(s.variantColor||bv.color);
   lbl.textContent=(s.variantIcon||bv.icon)+" "+(s.variantLabel||bv.label);
   card.appendChild(lbl);
-  if(s.drop&&activeSeason==="ch7s3"){
+  if(s.drop&&(activeSeason==="ch7s3"||activeSeason==="infs1")){
     var dropEl=document.createElement("div");
     dropEl.style.cssText="font-size:10px;color:rgba(255,255,255,.45);line-height:1;margin-top:1px;";
     dropEl.textContent=s.drop;
