@@ -1,6 +1,6 @@
 // Bump VERSION whenever the precache list below changes (new theme image, etc.)
 // so old cached assets get cleaned up on the next visit.
-var VERSION = "v1";
+var VERSION = "v2";
 var STATIC_CACHE = "sprite-checklist-static-" + VERSION;
 var RUNTIME_CACHE = "sprite-checklist-runtime-" + VERSION;
 
