@@ -22,6 +22,12 @@
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     body{background:var(--bg1);min-height:100vh;font-family:"Baloo 2",-apple-system,system-ui,sans-serif;color:#fff;padding-bottom:60px}
     #bg-layer{position:fixed;inset:0;background-image:linear-gradient(rgba(var(--headerbg-rgb),var(--header-alpha)),rgba(var(--headerbg-rgb),var(--header-alpha))),var(--bg-image),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%);background-size:cover,cover,cover;background-position:center top,center top,center top;background-repeat:no-repeat,no-repeat,no-repeat}
+    #theme-fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+    @media (prefers-reduced-motion: no-preference){
+      .fx-particle{position:absolute;opacity:.55;will-change:transform,opacity;}
+      @keyframes fx-fall{0%{transform:translate(0,0);opacity:0}8%{opacity:.55}50%{transform:translate(var(--fx-sway),60vh)}92%{opacity:.55}100%{transform:translate(0,120vh);opacity:0}}
+      @keyframes fx-rise{0%{transform:translate(0,0);opacity:0}8%{opacity:.55}50%{transform:translate(var(--fx-sway),-60vh)}92%{opacity:.55}100%{transform:translate(0,-120vh);opacity:0}}
+    }
     #app{max-width:540px;margin:0 auto;position:relative;display:none}
     #offline-banner{display:none;text-align:center;font-size:11px;font-weight:700;color:var(--accent1);background:rgba(0,0,0,.5);border:1px solid rgba(var(--accent1-rgb),.3);border-radius:10px;padding:6px 10px;margin:0 4px 8px;}
     button{font-family:inherit}
@@ -166,6 +172,7 @@
 </head>
 <body>
 <div id="bg-layer"></div>
+<div id="theme-fx"></div>
 <div id="auth-screen">
   <h2 style="font-size:23px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SPRITE CHECKLIST</h2>
   <input id="auth-email" type="email" placeholder="Email" autocomplete="email" />
@@ -1081,21 +1088,22 @@ function findHistoryEntryOnOrBefore(dateStr){
   return found;
 }
 
+var FX_DOT={type:"dot", drift:"rise", count:12, duration:[9,16], size:[4,8]};
 var THEMES=[
-  { name:"Ocean Blue",      category:"normal",  accent1:"#4FC3F7", accent2:"#4DD0E1", accent3:"#29B6F6", bg1:"#0d2130", bg2:"#11303f", bg3:"#091620", headerbg:"#155c8c", bgImage:"images/oceanblue_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_oceanblue.webp?v=2" },
-  { name:"Dreamy Pink",     category:"normal",  accent1:"#F48FB1", accent2:"#F06292", accent3:"#FF80AB", bg1:"#5c1546", bg2:"#7a1a5c", bg3:"#3d0e30", headerbg:"#7a1a5c", bgImage:"images/dreamypink_bg.webp?v=12", headerAlpha:0.8, logoImage:"images/logo_dreamypink.webp?v=2" },
-  { name:"Forest Green",    category:"normal",  accent1:"#81C784", accent2:"#4DB6AC", accent3:"#66BB6A", bg1:"#1a2e1f", bg2:"#16332a", bg3:"#0f1f16", headerbg:"#1f6b3f", bgImage:"images/forestgreen_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_forestgreen.webp?v=2" },
-  { name:"Sunset Orange",   category:"normal",  accent1:"#FFB74D", accent2:"#FF8A65", accent3:"#FFA726", bg1:"#2e1b12", bg2:"#3a2316", bg3:"#1f110a", headerbg:"#9c4a12", bgImage:"images/sunsetorange_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_sunsetorange.webp?v=2" },
-  { name:"Midnight Violet", category:"normal",  accent1:"#B388FF", accent2:"#7C4DFF", accent3:"#9575CD", bg1:"#1a1230", bg2:"#211a3d", bg3:"#0f0a1e", headerbg:"#4f2d82", bgImage:"images/midnightviolet_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_midnightviolet.webp?v=2" },
-  { name:"Crimson Red",     category:"normal",  accent1:"#EF5350", accent2:"#E53935", accent3:"#FF8A80", bg1:"#2e0f0f", bg2:"#3d1414", bg3:"#1a0808", headerbg:"#7a1f1f", bgImage:"images/crimsonred_bg.webp", headerAlpha:0.8, logoImage:"images/logo_crimsonred.webp" },
-  { name:"Golden Yellow",   category:"normal",  accent1:"#FDD835", accent2:"#FFA000", accent3:"#FFEE58", bg1:"#2e2308", bg2:"#3d2f0d", bg3:"#1a1304", headerbg:"#7a5c0a", bgImage:"images/goldenyellow_bg.webp", headerAlpha:0.8, logoImage:"images/logo_goldenyellow.webp" },
-  { name:"Valentine's Day", category:"holiday", accent1:"#FF4081", accent2:"#C2185B", accent3:"#F8BBD0", bg1:"#2a0e1a", bg2:"#3d1326", bg3:"#1a0a12", headerbg:"#8a1538", bgImage:"images/valentinesday_bg.webp", headerAlpha:0.8, logoImage:"images/logo_valentinesday.webp?v=2" },
-  { name:"St. Patrick's Day", category:"holiday", accent1:"#FFC107", accent2:"#43A047", accent3:"#8BC34A", bg1:"#0a1f0d", bg2:"#123318", bg3:"#061409", headerbg:"#1b5e20", bgImage:"images/stpatricks_bg.webp", headerAlpha:0.8, logoImage:"images/logo_stpatricks.webp" },
-  { name:"Easter",          category:"holiday", accent1:"#BA68C8", accent2:"#FF80AB", accent3:"#64B5F6", bg1:"#2e1a3d", bg2:"#241730", bg3:"#180f21", headerbg:"#6a3d7c", bgImage:"images/easter_bg.webp?v=2", headerAlpha:0.8, logoImage:"images/logo_easter.webp" },
-  { name:"4th of July",    category:"holiday", accent1:"#D32F2F", accent2:"#1565C0", accent3:"#FFFFFF", bg1:"#0d1433", bg2:"#141c42", bg3:"#070b1f", headerbg:"#15205c", bgImage:"images/july4th_bg.webp", headerAlpha:0.8, logoImage:"images/logo_july4th.webp" },
-  { name:"Halloween",      category:"holiday", accent1:"#9C27B0", accent2:"#FF6F00", accent3:"#CE93D8", bg1:"#1a0f2e", bg2:"#241539", bg3:"#0d0818", headerbg:"#4a1a66", bgImage:"images/halloween_bg.webp", headerAlpha:0.8, logoImage:"images/logo_halloween.webp" },
-  { name:"Thanksgiving",    category:"holiday", accent1:"#E8912D", accent2:"#C1440E", accent3:"#F4C430", bg1:"#2b150a", bg2:"#3d1f0d", bg3:"#1a0d06", headerbg:"#6b3410", bgImage:"images/thanksgiving_bg.webp", headerAlpha:0.8, logoImage:"images/logo_thanksgiving.webp" },
-  { name:"Christmas",       category:"holiday", accent1:"#EF5350", accent2:"#66BB6A", accent3:"#FFD54F", bg1:"#12221a", bg2:"#1a2e22", bg3:"#0b1712", headerbg:"#0e1b15", bgImage:"images/christmas_bg.webp", headerAlpha:0.55, logoImage:"images/logo_christmas.webp?v=2" },
+  { name:"Ocean Blue",      category:"normal",  accent1:"#4FC3F7", accent2:"#4DD0E1", accent3:"#29B6F6", bg1:"#0d2130", bg2:"#11303f", bg3:"#091620", headerbg:"#155c8c", bgImage:"images/oceanblue_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_oceanblue.webp?v=2", fx:FX_DOT },
+  { name:"Dreamy Pink",     category:"normal",  accent1:"#F48FB1", accent2:"#F06292", accent3:"#FF80AB", bg1:"#5c1546", bg2:"#7a1a5c", bg3:"#3d0e30", headerbg:"#7a1a5c", bgImage:"images/dreamypink_bg.webp?v=12", headerAlpha:0.8, logoImage:"images/logo_dreamypink.webp?v=2", fx:FX_DOT },
+  { name:"Forest Green",    category:"normal",  accent1:"#81C784", accent2:"#4DB6AC", accent3:"#66BB6A", bg1:"#1a2e1f", bg2:"#16332a", bg3:"#0f1f16", headerbg:"#1f6b3f", bgImage:"images/forestgreen_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_forestgreen.webp?v=2", fx:FX_DOT },
+  { name:"Sunset Orange",   category:"normal",  accent1:"#FFB74D", accent2:"#FF8A65", accent3:"#FFA726", bg1:"#2e1b12", bg2:"#3a2316", bg3:"#1f110a", headerbg:"#9c4a12", bgImage:"images/sunsetorange_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_sunsetorange.webp?v=2", fx:FX_DOT },
+  { name:"Midnight Violet", category:"normal",  accent1:"#B388FF", accent2:"#7C4DFF", accent3:"#9575CD", bg1:"#1a1230", bg2:"#211a3d", bg3:"#0f0a1e", headerbg:"#4f2d82", bgImage:"images/midnightviolet_bg.webp?v=3", headerAlpha:0.8, logoImage:"images/logo_midnightviolet.webp?v=2", fx:FX_DOT },
+  { name:"Crimson Red",     category:"normal",  accent1:"#EF5350", accent2:"#E53935", accent3:"#FF8A80", bg1:"#2e0f0f", bg2:"#3d1414", bg3:"#1a0808", headerbg:"#7a1f1f", bgImage:"images/crimsonred_bg.webp", headerAlpha:0.8, logoImage:"images/logo_crimsonred.webp", fx:FX_DOT },
+  { name:"Golden Yellow",   category:"normal",  accent1:"#FDD835", accent2:"#FFA000", accent3:"#FFEE58", bg1:"#2e2308", bg2:"#3d2f0d", bg3:"#1a1304", headerbg:"#7a5c0a", bgImage:"images/goldenyellow_bg.webp", headerAlpha:0.8, logoImage:"images/logo_goldenyellow.webp", fx:FX_DOT },
+  { name:"Valentine's Day", category:"holiday", accent1:"#FF4081", accent2:"#C2185B", accent3:"#F8BBD0", bg1:"#2a0e1a", bg2:"#3d1326", bg3:"#1a0a12", headerbg:"#8a1538", bgImage:"images/valentinesday_bg.webp", headerAlpha:0.8, logoImage:"images/logo_valentinesday.webp?v=2", fx:{type:"emoji", particles:["💕"], drift:"rise", count:10, duration:[10,17], size:[14,20]} },
+  { name:"St. Patrick's Day", category:"holiday", accent1:"#FFC107", accent2:"#43A047", accent3:"#8BC34A", bg1:"#0a1f0d", bg2:"#123318", bg3:"#061409", headerbg:"#1b5e20", bgImage:"images/stpatricks_bg.webp", headerAlpha:0.8, logoImage:"images/logo_stpatricks.webp", fx:{type:"emoji", particles:["🍀"], drift:"fall", count:10, duration:[8,14], size:[14,20]} },
+  { name:"Easter",          category:"holiday", accent1:"#BA68C8", accent2:"#FF80AB", accent3:"#64B5F6", bg1:"#2e1a3d", bg2:"#241730", bg3:"#180f21", headerbg:"#6a3d7c", bgImage:"images/easter_bg.webp?v=2", headerAlpha:0.8, logoImage:"images/logo_easter.webp", fx:{type:"emoji", particles:["🌸"], drift:"fall", count:12, duration:[9,15], size:[14,18]} },
+  { name:"4th of July",    category:"holiday", accent1:"#D32F2F", accent2:"#1565C0", accent3:"#FFFFFF", bg1:"#0d1433", bg2:"#141c42", bg3:"#070b1f", headerbg:"#15205c", bgImage:"images/july4th_bg.webp", headerAlpha:0.8, logoImage:"images/logo_july4th.webp", fx:{type:"emoji", particles:["✨"], drift:"rise", count:12, duration:[7,13], size:[12,18]} },
+  { name:"Halloween",      category:"holiday", accent1:"#9C27B0", accent2:"#FF6F00", accent3:"#CE93D8", bg1:"#1a0f2e", bg2:"#241539", bg3:"#0d0818", headerbg:"#4a1a66", bgImage:"images/halloween_bg.webp", headerAlpha:0.8, logoImage:"images/logo_halloween.webp", fx:{type:"emoji", particles:["🦇"], drift:"fall", count:9, duration:[8,14], size:[16,22]} },
+  { name:"Thanksgiving",    category:"holiday", accent1:"#E8912D", accent2:"#C1440E", accent3:"#F4C430", bg1:"#2b150a", bg2:"#3d1f0d", bg3:"#1a0d06", headerbg:"#6b3410", bgImage:"images/thanksgiving_bg.webp", headerAlpha:0.8, logoImage:"images/logo_thanksgiving.webp", fx:{type:"emoji", particles:["🍂"], drift:"fall", count:11, duration:[8,15], size:[14,20]} },
+  { name:"Christmas",       category:"holiday", accent1:"#EF5350", accent2:"#66BB6A", accent3:"#FFD54F", bg1:"#12221a", bg2:"#1a2e22", bg3:"#0b1712", headerbg:"#0e1b15", bgImage:"images/christmas_bg.webp", headerAlpha:0.55, logoImage:"images/logo_christmas.webp?v=2", fx:{type:"emoji", particles:["❄"], drift:"fall", count:14, duration:[7,13], size:[12,18]} },
 ];
 var THEME_KEY="theme-choice";
 function hexToRgb(hex){
@@ -1108,7 +1116,7 @@ function findTheme(name){
   return null;
 }
 function makeCurrentTheme(t){
-  return {name:t.name, accent1:t.accent1, accent2:t.accent2, accent3:t.accent3, accent1rgb:hexToRgb(t.accent1), bg1:t.bg1, bg2:t.bg2, bg3:t.bg3, headerbg:t.headerbg, headerbgRgb:hexToRgb(t.headerbg), headerAlpha:(t.headerAlpha!=null?t.headerAlpha:1), bgImage:t.bgImage||null, logoImage:t.logoImage||null};
+  return {name:t.name, accent1:t.accent1, accent2:t.accent2, accent3:t.accent3, accent1rgb:hexToRgb(t.accent1), bg1:t.bg1, bg2:t.bg2, bg3:t.bg3, headerbg:t.headerbg, headerbgRgb:hexToRgb(t.headerbg), headerAlpha:(t.headerAlpha!=null?t.headerAlpha:1), bgImage:t.bgImage||null, logoImage:t.logoImage||null, fx:t.fx||null};
 }
 var CURRENT_THEME=(function(){
   var saved=localStorage.getItem(THEME_KEY);
@@ -1142,6 +1150,43 @@ function pushThemeVars(){
   }
   var metaTag=document.getElementById("theme-color-meta");
   if(metaTag)metaTag.setAttribute("content",CURRENT_THEME.bg1);
+  renderThemeFX();
+}
+function renderThemeFX(){
+  var container=document.getElementById("theme-fx");
+  if(!container)return;
+  container.innerHTML="";
+  var fx=CURRENT_THEME.fx;
+  if(!fx)return;
+  var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduceMotion)return;
+  for(var i=0;i<fx.count;i++){
+    var p=document.createElement(fx.type==="emoji"?"span":"div");
+    p.className="fx-particle";
+    var size=fx.size[0]+Math.random()*(fx.size[1]-fx.size[0]);
+    var duration=fx.duration[0]+Math.random()*(fx.duration[1]-fx.duration[0]);
+    var left=Math.random()*100;
+    var delay=-Math.random()*duration;
+    var sway=(Math.random()*40-20).toFixed(0)+"px";
+    p.style.left=left+"%";
+    if(fx.drift==="rise"){p.style.bottom="-10%";} else {p.style.top="-10%";}
+    p.style.animationName=fx.drift==="rise"?"fx-rise":"fx-fall";
+    p.style.animationDuration=duration+"s";
+    p.style.animationDelay=delay+"s";
+    p.style.animationIterationCount="infinite";
+    p.style.animationTimingFunction="linear";
+    p.style.setProperty("--fx-sway",sway);
+    if(fx.type==="emoji"){
+      p.textContent=fx.particles[Math.floor(Math.random()*fx.particles.length)];
+      p.style.fontSize=size+"px";
+    } else {
+      p.style.width=size+"px";
+      p.style.height=size+"px";
+      p.style.borderRadius="50%";
+      p.style.background=Math.random()<0.5?"var(--accent1)":"var(--accent2)";
+    }
+    container.appendChild(p);
+  }
 }
 pushThemeVars();
 function applyTheme(themeName,skipSave){
