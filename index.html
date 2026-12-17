@@ -51,6 +51,13 @@
     @keyframes level-pop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
     .lv.level-pop{animation:level-pop .35s ease}
     .vc img{width:74px;height:74px;object-fit:contain;display:block}
+    @media (prefers-reduced-motion: no-preference){
+      @keyframes sprite-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+      .vc img{animation:sprite-bob 2.4s ease-in-out infinite}
+      .vc:nth-child(2n) img{animation-delay:-.6s}
+      .vc:nth-child(3n) img{animation-delay:-1.2s}
+      .vc:nth-child(5n) img{animation-delay:-1.8s}
+    }
     .vl{font-size:12px;font-weight:700;line-height:1.2}
     .ck{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff;font-size:11px;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.35);line-height:1;align-items:center;justify-content:center;display:none}
     .ls{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;cursor:pointer;background:rgba(255,255,255,.15)}
