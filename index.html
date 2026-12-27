@@ -769,19 +769,19 @@ var GH_INF1=GH_S4;
 var SPRITE_IMGS_INF1={
   nox_base: GH_INF1+"nox_base.webp", nox_infinite: GH_INF1+"nox_infinite.webp", nox_frozen: GH_INF1+"nox_frozen.webp",
   noxoutoftime_only: GH_INF1+"nox_outoftime.webp",
-  specks_base: GH_INF1+"specks_base.webp", specks_infinite: GH_INF1+"specks_infinite.webp",
-  stitchup_base: GH_INF1+"stitchup_base.webp", stitchup_infinite: GH_INF1+"stitchup_infinite.webp",
-  fixem_base: GH_INF1+"fixem_base.webp", fixem_infinite: GH_INF1+"fixem_infinite.webp",
-  burdie_base: GH_INF1+"burdie_base.webp", burdie_infinite: GH_INF1+"burdie_infinite.webp",
-  durrry_base: GH_INF1+"durrry_base.webp", durrry_infinite: GH_INF1+"durrry_infinite.webp",
-  maddival_base: GH_INF1+"maddival_base.webp", maddival_infinite: GH_INF1+"maddival_infinite.webp",
-  cammo_base: GH_INF1+"cammo_base.webp", cammo_infinite: GH_INF1+"cammo_infinite.webp",
+  specks_base: GH_INF1+"specks_base.webp", specks_infinite: GH_INF1+"specks_infinite.webp", specks_frozen: GH_INF1+"specks_frozen.webp",
+  stitchup_base: GH_INF1+"stitchup_base.webp", stitchup_infinite: GH_INF1+"stitchup_infinite.webp", stitchup_frozen: GH_INF1+"stitchup_frozen.webp",
+  fixem_base: GH_INF1+"fixem_base.webp", fixem_infinite: GH_INF1+"fixem_infinite.webp", fixem_frozen: GH_INF1+"fixem_frozen.webp",
+  burdie_base: GH_INF1+"burdie_base.webp", burdie_infinite: GH_INF1+"burdie_infinite.webp", burdie_frozen: GH_INF1+"burdie_frozen.webp",
+  durrry_base: GH_INF1+"durrry_base.webp", durrry_infinite: GH_INF1+"durrry_infinite.webp", durrry_frozen: GH_INF1+"durrry_frozen.webp",
+  maddival_base: GH_INF1+"maddival_base.webp", maddival_infinite: GH_INF1+"maddival_infinite.webp", maddival_frozen: GH_INF1+"maddival_frozen.webp",
+  cammo_base: GH_INF1+"cammo_base.webp", cammo_infinite: GH_INF1+"cammo_infinite.webp", cammo_frozen: GH_INF1+"cammo_frozen.webp",
   dirk_base: GH_INF1+"dirk_base.webp", dirk_infinite: GH_INF1+"dirk_infinite.webp",
-  fin_base: GH_INF1+"fin_base.webp", fin_infinite: GH_INF1+"fin_infinite.webp",
-  pepp_base: GH_INF1+"pepp_base.webp", pepp_infinite: GH_INF1+"pepp_infinite.webp",
-  chiri_base: GH_INF1+"chiri_base.webp", chiri_infinite: GH_INF1+"chiri_infinite.webp",
-  snowbud_base: GH_INF1+"snowbud_base.webp", snowbud_infinite: GH_INF1+"snowbud_infinite.webp",
-  glitch_base: GH_INF1+"glitch_base.webp", glitch_infinite: GH_INF1+"glitch_infinite.webp",
+  fin_base: GH_INF1+"fin_base.webp", fin_infinite: GH_INF1+"fin_infinite.webp", fin_frozen: GH_INF1+"fin_frozen.webp",
+  pepp_base: GH_INF1+"pepp_base.webp", pepp_infinite: GH_INF1+"pepp_infinite.webp", pepp_frozen: GH_INF1+"pepp_frozen.webp",
+  chiri_base: GH_INF1+"chiri_base.webp", chiri_infinite: GH_INF1+"chiri_infinite.webp", chiri_frozen: GH_INF1+"chiri_frozen.webp",
+  snowbud_base: GH_INF1+"snowbud_base.webp", snowbud_infinite: GH_INF1+"snowbud_infinite.webp", snowbud_frozen: GH_INF1+"snowbud_frozen.webp",
+  glitch_base: GH_INF1+"glitch_base.webp", glitch_infinite: GH_INF1+"glitch_infinite.webp", glitch_frozen: GH_INF1+"glitch_frozen.webp",
 };
 var SPRITES_BASE_INF1=[
   { id: "nox", name: "Nox Sprite", rarity: "Legendary", color: "#FFD700", ability: "All cooldown and recharge times are reduced! Reduction increases with each Level Up!", drop: "0.0%" },
@@ -811,7 +811,9 @@ var VARIANTS_INF1=[
     maddival:"0.0%", cammo:"0.0%", dirk:"0.0%", fin:"0.0%", pepp:"0.0%", chiri:"0.0%",
     snowbud:"0.0%", glitch:"0.0%"
   } },
-  { key: "frozen", label: "Frozen", icon: "❄", color: "#80DEEA", bonus: "Low chance of finding very rare loot in each chest opened.", holofoilOnly: ["nox"], drop: {nox:"0.0%"} },
+  { key: "frozen", label: "Frozen", icon: "❄", color: "#80DEEA", bonus: "Low chance of finding very rare loot in each chest opened.",
+    holofoilOnly: ["nox","specks","stitchup","fixem","burdie","durrry","maddival","cammo","fin","pepp","chiri","snowbud","glitch"],
+    drop: {nox:"0.0%", specks:"0.0%", stitchup:"0.0%", fixem:"0.0%", burdie:"0.0%", durrry:"0.0%", maddival:"0.0%", cammo:"0.0%", fin:"0.0%", pepp:"0.0%", chiri:"0.0%", snowbud:"0.0%", glitch:"0.0%"} },
 ];
 
 var activeSeason=(function(){var s=localStorage.getItem("active-season");return s?s:"ch7s3";})();
